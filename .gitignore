@@ -1,6 +1,10 @@
 # Salidas generadas por el script
 *_src.txt
 
+# Configuración portable (se crea junto al script cuando se ejecuta fuera
+# de su carpeta original)
+webpage-text-extractor.ini
+
 # Python
 __pycache__/
 *.py[cod]

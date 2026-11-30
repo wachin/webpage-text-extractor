@@ -28,6 +28,10 @@ Features
   another repository), a small dialog offers to pick the input folder
   from the folders of that location; the output file gets the
   <folder>_src.txt name and the output folder is the location itself.
+* Portable settings: launched from its own repository folder, the
+  configuration is stored in the operating system user folder
+  (%APPDATA% on Windows, ~/.config on Linux, ~/Library on macOS); copied
+  anywhere else, an .ini file is created next to the script instead.
 * Source and destination tree: four Input folder selectors with their
   Browse... button; the contents of those folders are written at the
   beginning of the output file like the tree command — names only — and
@@ -68,6 +72,7 @@ from PyQt6.QtCore import (
     QLibraryInfo,
     QLocale,
     QSettings,
+    QStandardPaths,
     QThread,
     QTranslator,
     Qt,
@@ -125,8 +130,15 @@ NUM_EXCLUSION_SELECTORS = 18
 NUM_TREE_SELECTORS = 4
 
 BASE_DIR = Path(__file__).resolve().parent
+# Markers that identify the original repository folder. When any of them is
+# present next to the script, the program runs "installed" in its own folder
+# and the settings are stored in the operating system configuration
+# directory. When the script is copied somewhere else (portable use), no
+# marker is found and the settings file is created next to the launch folder.
+HOME_MARKERS = ("extract_text.py", "README.md", "translations", "LICENSE")
 ICON_PATH = BASE_DIR / "icons" / "webpage-text-extractor.svg"
 TRANSLATIONS_DIR = BASE_DIR / "translations"
+SETTINGS_FILE_NAME = f"{APP_ID}.ini"
 
 # Extensions that are usually binary: no point in reading them as text.
 BINARY_EXTENSIONS = {
@@ -167,6 +179,84 @@ DEFAULT_EXTENSION_RULES = (
 
 # Control characters that are normal in text files.
 ALLOWED_CONTROLS = "\t\n\r\f\b"
+
+
+# ---------------------------------------------------------------------------
+# Settings location
+# ---------------------------------------------------------------------------
+
+def app_dir() -> Path:
+    """Folder that contains the program (the launch folder).
+
+    With a frozen executable (PyInstaller, ...) it is the folder of the
+    .exe; with a plain Python script it is the folder of this file.
+    """
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent
+
+
+def is_home_install(directory: Optional[Path] = None) -> bool:
+    """True when the program runs from its own repository folder."""
+    folder = directory or app_dir()
+    return any((folder / marker).exists() for marker in HOME_MARKERS)
+
+
+def settings_path(directory: Optional[Path] = None) -> Path:
+    """Return the file where the user settings are stored.
+
+    * Running from the original project folder -> operating system
+      configuration directory (%APPDATA% on Windows, ~/.config on Linux,
+      ~/Library on macOS).
+    * Running from any other folder (portable use) -> an .ini file next to
+      the program, so everything travels together with the script.
+    """
+    if is_home_install(directory):
+        base = QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.AppConfigLocation
+        ) or QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.GenericConfigLocation
+        )
+        path = Path(base) if base else None
+        if path is not None:
+            # Some platforms return the generic root (Windows: %LOCALAPPDATA%,
+            # Linux: ~/.config) instead of the application folder; add the
+            # organisation/application sub-folders only in that case.
+            generic_roots = {
+                os.path.normcase(str(value))
+                for value in (
+                    os.environ.get("LOCALAPPDATA", ""),
+                    os.environ.get("APPDATA", ""),
+                    os.environ.get("XDG_CONFIG_HOME", ""),
+                    str(Path.home() / ".config"),
+                )
+                if value
+            }
+            if os.path.normcase(str(path)) in generic_roots:
+                return path / ORG_NAME / APP_ID / SETTINGS_FILE_NAME
+            return path / SETTINGS_FILE_NAME
+        # Last resort: the usual per-user locations.
+        if sys.platform.startswith("win"):
+            root = os.environ.get("APPDATA") or str(Path.home())
+            return Path(root) / ORG_NAME / APP_ID / SETTINGS_FILE_NAME
+        if sys.platform == "darwin":
+            return Path.home() / "Library" / "Preferences" / SETTINGS_FILE_NAME
+        root = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+        return Path(root) / ORG_NAME / APP_ID / SETTINGS_FILE_NAME
+
+    return (directory or app_dir()) / SETTINGS_FILE_NAME
+
+
+def create_settings(directory: Optional[Path] = None) -> QSettings:
+    """Build the QSettings object pointing to `settings_path()`."""
+    path = settings_path(directory)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        # Read-only locations: QSettings will simply fail to persist and
+        # the program keeps working with in-memory values.
+        pass
+    return QSettings(str(path), QSettings.Format.IniFormat)
 
 
 def _looks_like_text(text: str) -> bool:
@@ -909,7 +999,8 @@ class MainWindow(QMainWindow):
         self.app_translator: Optional[QTranslator] = None
         self._install_translators()
 
-        self.settings = QSettings(ORG_NAME, APP_ID)
+        self.settings = create_settings()
+        self._settings_path = settings_path()
         self.worker: Optional[ExtractionWorker] = None
         self._restoring = False
         self._output_name_custom = False
@@ -1695,7 +1786,7 @@ class MainWindow(QMainWindow):
         named <folder>_src.txt and the output folder becomes the new
         location itself.
         """
-        current = str(BASE_DIR)
+        current = str(app_dir())
         last = self.settings.value("app/launch_dir", "", type=str)
         # Remember the location whether the setup is applied or skipped,
         # so the dialog appears only when the location really changes.
@@ -1914,6 +2005,9 @@ class MainWindow(QMainWindow):
             "filters/actions", [action for _token, action in filter_rules]
         )
         self.settings.setValue("filters/configured", True)
+        # Write the file right away instead of waiting for the process to
+        # end, so the portable .ini appears as soon as settings are saved.
+        self.settings.sync()
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt naming)
         # Stop the background thread before closing.
@@ -1942,6 +2036,8 @@ def main() -> int:
     app.setApplicationName(APP_NAME)
     app.setApplicationVersion(APP_VERSION)
     app.setOrganizationName(ORG_NAME)
+    # Used by QStandardPaths to build the per-user configuration folder.
+    app.setOrganizationDomain(f"{ORG_NAME}.local")
     # Fusion gives the same look (and working themes) on Windows, Linux
     # and macOS.
     app.setStyle("Fusion")
