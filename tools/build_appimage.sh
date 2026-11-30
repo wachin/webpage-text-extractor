@@ -63,8 +63,12 @@ mkdir -p "$APPDIR/usr/bin" \
          "$APPDIR/usr/share/icons/hicolor/256x256/apps" \
          "$APPDIR/usr/share/icons/hicolor/scalable/apps" \
          "$DIST_DIR"
+# Never let an AppImage from an earlier run be uploaded by the CI.
+rm -f "$APPIMAGETOOL_FILE"
 
 echo "==> Compiling the GUI with Nuitka (this takes a few minutes)"
+# --remove-output deletes the .build/ folder but keeps .dist/, which is
+# what we copy into the AppDir below.
 "$PYTHON" -m nuitka \
     --standalone \
     --assume-yes-for-downloads \
@@ -77,7 +81,10 @@ echo "==> Compiling the GUI with Nuitka (this takes a few minutes)"
     extract_text_gui.py
 
 echo "==> Filling the AppDir"
-# Nuitka writes the standalone program to <script>.dist/
+if [ ! -d "$NUITKA_DIR/extract_text_gui.dist" ]; then
+    echo "Error: Nuitka produced no extract_text_gui.dist folder." >&2
+    exit 1
+fi
 cp -a "$NUITKA_DIR/extract_text_gui.dist/." "$APPDIR/usr/bin/"
 chmod +x "$APPDIR/usr/bin/$APP_NAME"
 

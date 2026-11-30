@@ -1,43 +1,82 @@
 name: build
 
-# Manual workflow: run it from the Actions tab ("Run workflow").
+# Builds the portable executables from the repository, without needing a
+# local toolchain. Only the GUI is packaged: extract_text.py and
+# extract_text_simple.py are terminal tools and are never bundled.
 #
-# The Windows job produces the portable .exe with Nuitka (a real native
-# binary, not a self-extracting archive: much less likely to be flagged as
-# a false positive by antivirus engines).
+#   windows job -> dist/webpage-text-extractor.exe   (Nuitka, single file)
+#   linux job   -> dist/webpage-text-extractor-x86_64.AppImage
 #
-# The Linux job produces the AppImage. It needs appimagetool, which is
-# downloaded from the AppImageKit releases.
+# The two files are always uploaded as artifacts (Actions > build > the run
+# > Artifacts). If a tag is given, a release is also published with them.
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag of the release (e.g. v1.0.0). Leave empty to skip the release."
+        description: "Tag of the release (e.g. v1.0.0). Leave empty to only build."
         required: false
         default: ""
+  push:
+    tags:
+      - "v*"
 
 permissions:
   contents: write
+
+env:
+  # Nuitka writes these directories; both are in .gitignore.
+  PYTHON_VERSION: "3.12"
 
 jobs:
   windows:
     name: Windows portable .exe (Nuitka)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-build.txt
 
-      - name: Install build dependencies
+      - name: Install the build dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-build.txt
 
+      # Nuitka's --assume-yes-for-downloads fetches MinGW-w64 (gcc) on the
+      # first build. Doing a throwaway compile first keeps the download out
+      # of the timed build step.
+      - name: Warm up the C compiler
+        shell: bash
+        run: |
+          printf 'print("ok")\n' > _warmup.py
+          python -m nuitka --onefile --assume-yes-for-downloads \
+            --output-dir=_warmup --remove-output _warmup.py
+          ./_warmup/_warmup.exe || true
+          python -m nuitka --version
+
       - name: Build the executable
         shell: bash
+        env:
+          PYTHON: python
         run: bash tools/build_windows.sh
+
+      - name: Check the executable
+        shell: pwsh
+        run: |
+          $exe = "dist/webpage-text-extractor.exe"
+          $info = Get-Item $exe
+          Write-Host "Size: $($info.Length) bytes"
+          if ($info.Length -lt 5MB) { throw "The executable is too small: the build failed." }
+          # A native Windows PE starts with "MZ".
+          $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path $exe))[0..1]
+          if (-not ($bytes[0] -eq 0x4D -and $bytes[1] -eq 0x5A)) {
+            throw "The file is not a PE executable (no MZ header)."
+          }
+          $version = (Get-Item $exe).VersionInfo
+          Write-Host "Product: $($version.ProductName) $($version.ProductVersion)"
 
       - name: Upload the executable
         uses: actions/upload-artifact@v4
@@ -45,22 +84,27 @@ jobs:
           name: webpage-text-extractor-windows
           path: dist/webpage-text-extractor.exe
           if-no-files-found: error
+          retention-days: 30
 
   linux:
     name: Linux AppImage
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-build.txt
 
+      # Qt plugins and appimagetool (which needs FUSE or the
+      # APPIMAGE_EXTRACT_AND_RUN fallback) need these libraries.
       - name: Install the Qt system libraries
         run: |
           sudo apt-get update
           sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3 \
-            libfontconfig1 libfreetype6 fuse desktop-file-utils
+            libfontconfig1 libfreetype6 file desktop-file-utils
 
       - name: Install the build dependencies
         run: |
@@ -69,15 +113,22 @@ jobs:
 
       - name: Download appimagetool
         run: |
-          wget -q \
-            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage \
-            -O appimagetool
-          chmod +x appimagetool
-          sudo mv appimagetool /usr/local/bin/appimagetool
+          sudo curl -fsSL \
+            -o /usr/local/bin/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          sudo chmod +x /usr/local/bin/appimagetool
 
       - name: Build the AppImage
         shell: bash
+        env:
+          PYTHON: python
         run: bash tools/build_appimage.sh
+
+      - name: Smoke test the AppImage
+        run: |
+          ls -l dist/*.AppImage
+          file dist/*.AppImage
+          chmod +x dist/*.AppImage
 
       - name: Upload the AppImage
         uses: actions/upload-artifact@v4
@@ -85,23 +136,31 @@ jobs:
           name: webpage-text-extractor-linux
           path: dist/*.AppImage
           if-no-files-found: error
+          retention-days: 30
 
   release:
     name: Publish the release
     needs: [windows, linux]
     runs-on: ubuntu-latest
-    if: ${{ github.event.inputs.tag != '' }}
+    # workflow_dispatch with a tag, or any v* tag pushed to the repository.
+    if: ${{ github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/v') }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
 
+      - name: Show the artifacts
+        run: find artifacts -type f -printf '%p  %s bytes\n'
+
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.tag }}
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Webpage Text Extractor ${{ github.event.inputs.tag || github.ref_name }}
+          draft: false
+          prerelease: false
           files: |
-            artifacts/**/*.exe
-            artifacts/**/*.AppImage
+            artifacts/webpage-text-extractor-windows/webpage-text-extractor.exe
+            artifacts/webpage-text-extractor-linux/*.AppImage
           body: |
             Portable builds of Webpage Text Extractor.
 

@@ -284,9 +284,25 @@ The result is `dist/webpage-text-extractor-x86_64.AppImage`: one file that
 carries Python, PyQt6, the icon and the translations. Copy it to any folder,
 `chmod +x` it and run it. It creates its `.ini` next to itself.
 
-Both builds can also be produced without a local toolchain from the
-**Actions → build** workflow (manual run), which optionally publishes a
-release with the two artifacts.
+**Building with GitHub Actions (no local toolchain needed)**
+
+The recommended way to get the binaries is to let GitHub build them. Go to
+the **Actions** tab, pick **build** in the left column and press **Run
+workflow**. The two jobs run in parallel on GitHub's own machines and, when
+they finish, the files are available under **Artifacts** of that run:
+
+| Artifact | File inside |
+|---|---|
+| `webpage-text-extractor-windows` | `webpage-text-extractor.exe` |
+| `webpage-text-extractor-linux` | `webpage-text-extractor-x86_64.AppImage` |
+
+The workflow also runs automatically when you push a tag that starts with
+`v` (for example `git tag v1.0.0 && git push origin v1.0.0`). In that case it
+additionally creates a GitHub release with both files attached.
+
+To publish a release from the web interface instead, fill in the **tag**
+field when you run the workflow (e.g. `v1.0.0`) and leave it empty when you
+only want the artifacts.
 
 Both binaries always keep their preferences beside themselves: the `.ini`
 is created in the folder you run them from, so copying the file to another

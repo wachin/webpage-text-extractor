@@ -50,6 +50,9 @@ fi
 echo "==> Preparing the build directories"
 rm -rf "$BUILD_DIR"
 mkdir -p "$DIST_DIR" "$BUILD_DIR"
+# Remove any .exe left by an earlier run, so a failed build can never be
+# mistaken for a good one (the CI uploads whatever is in dist/).
+rm -f "$DIST_DIR/webpage-text-extractor.exe"
 
 echo "==> Compiling the GUI with Nuitka (this takes a few minutes)"
 "$PYTHON" -m nuitka \

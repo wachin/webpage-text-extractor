@@ -216,9 +216,26 @@ que lleva dentro Python, PyQt6, el icono y las traducciones. Cópialo a
 cualquier carpeta, dale permiso de ejecución (`chmod +x`) y ejecútalo. Crea su
 `.ini` a su lado.
 
-Ambas compilaciones también se pueden generar sin herramientas locales desde el
-flujo de trabajo **Actions → build** (ejecución manual), que opcionalmente
-publica una release con los dos artefactos.
+**Compilar con GitHub Actions (sin herramientas locales)**
+
+La forma recomendada de obtener los binarios es dejar que los compile GitHub.
+Entra en la pestaña **Actions**, elige **build** en la columna izquierda y
+pulsa **Run workflow**. Los dos trabajos se ejecutan en paralelo en las
+máquinas de GitHub y, al terminar, los archivos quedan disponibles en
+**Artifacts** de esa ejecución:
+
+| Artefacto | Archivo dentro |
+|---|---|
+| `webpage-text-extractor-windows` | `webpage-text-extractor.exe` |
+| `webpage-text-extractor-linux` | `webpage-text-extractor-x86_64.AppImage` |
+
+El flujo de trabajo también se ejecuta automáticamente al subir una etiqueta
+que empiece por `v` (por ejemplo `git tag v1.0.0 && git push origin v1.0.0`).
+En ese caso además crea una release de GitHub con los dos archivos adjuntos.
+
+Para publicar una release desde la interfaz web, rellena el campo **tag** al
+ejecutar el flujo de trabajo (p. ej. `v1.0.0`) y déjalo vacío cuando solo
+quieras los artefactos.
 
 Los dos binarios guardan siempre sus preferencias a su lado: el `.ini` se crea
 en la carpeta desde la que los ejecutes, así que copiar el archivo a otra
