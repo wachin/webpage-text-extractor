@@ -1,0 +1,7 @@
+# Runtime dependency of the graphical interface (extract_text_gui.py).
+#
+# The command-line versions (extract_text.py, extract_text_simple.py) use only
+# the Python standard library and need nothing from this file.
+#
+#   pip install -r requirements.txt
+PyQt6>=6.4

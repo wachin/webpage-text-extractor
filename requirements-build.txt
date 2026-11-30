@@ -1,0 +1,14 @@
+# Build dependencies for the portable GUI (Nuitka + AppImage).
+#
+# Only extract_text_gui.py is packaged: extract_text.py and
+# extract_text_simple.py are meant to be run from a terminal
+# (python extract_text.py ...) and use just the standard library.
+#
+#   pip install -r requirements-build.txt
+#
+# On Windows a C compiler is also needed; Nuitka can download MinGW-w64
+# automatically (it asks for permission the first time).
+PyQt6>=6.4
+nuitka>=2.0
+ordered-set
+zstandard

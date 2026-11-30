@@ -458,3 +458,169 @@ def test_create_settings_builds_missing_folders(tmp_path: Path) -> None:
 
     assert (target / extract_text_gui.SETTINGS_FILE_NAME).is_file()
 
+
+# ---------------------------------------------------------------------------
+# Compiled binaries (Nuitka .exe, AppImage) are always portable
+# ---------------------------------------------------------------------------
+
+
+def test_frozen_binary_is_always_portable(tmp_path: Path) -> None:
+    """A compiled .exe copied anywhere stores its settings next to itself."""
+    home = tmp_path / "webpage-text-extractor"
+    home.mkdir()
+    _make_home(home)
+
+    original_frozen = getattr(extract_text_gui.sys, "frozen", False)
+    original_argv = list(extract_text_gui.sys.argv)
+    try:
+        extract_text_gui.sys.frozen = True
+        extract_text_gui.sys.argv = [str(tmp_path / "webpage-text-extractor.exe")]
+        assert not extract_text_gui.is_home_install(home)
+        assert extract_text_gui.settings_path(home).parent == home
+    finally:
+        if original_frozen:
+            extract_text_gui.sys.frozen = True
+        else:
+            extract_text_gui.sys.frozen = False
+        extract_text_gui.sys.argv = original_argv
+
+
+def test_appimage_settings_land_next_to_the_appimage(tmp_path: Path) -> None:
+    """The AppImage is mounted in /tmp: the .ini goes next to the .AppImage."""
+    launcher = tmp_path / "webpage-text-extractor-x86_64.AppImage"
+    launcher.write_bytes(b"#!/bin/sh\n")
+
+    original_frozen = getattr(extract_text_gui.sys, "frozen", False)
+    original_argv = list(extract_text_gui.sys.argv)
+    original_env = extract_text_gui.os.environ.get("APPIMAGE")
+    try:
+        extract_text_gui.sys.frozen = True
+        extract_text_gui.sys.argv = ["/tmp/.mount_xyz/usr/bin/webpage-text-extractor"]
+        extract_text_gui.os.environ["APPIMAGE"] = str(launcher)
+        assert extract_text_gui.is_appimage()
+        path = extract_text_gui.settings_path()
+        assert path == tmp_path / extract_text_gui.SETTINGS_FILE_NAME
+    finally:
+        if original_frozen:
+            extract_text_gui.sys.frozen = True
+        else:
+            extract_text_gui.sys.frozen = False
+        extract_text_gui.sys.argv = original_argv
+        if original_env is None:
+            extract_text_gui.os.environ.pop("APPIMAGE", None)
+        else:
+            extract_text_gui.os.environ["APPIMAGE"] = original_env
+
+
+def test_settings_file_exists_right_after_startup(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """The portable .ini is written at startup, not only when closing.
+
+    The program must remember the folder it was launched from even when the
+    process is killed afterwards (no closeEvent, no aboutToQuit), which is
+    what happens with a portable .exe or AppImage closed unexpectedly.
+    """
+    from PyQt6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])  # noqa: F841
+    monkeypatch.setattr(extract_text_gui, "app_dir", lambda: tmp_path)
+    monkeypatch.setattr(extract_text_gui, "is_home_install", lambda *a, **k: False)
+    monkeypatch.setattr(extract_text_gui, "is_appimage", lambda: False)
+
+    window = extract_text_gui.MainWindow()
+    try:
+        ini = tmp_path / extract_text_gui.SETTINGS_FILE_NAME
+        assert ini.is_file(), "the .ini must exist before the window is closed"
+        assert "launch_dir" in ini.read_text(encoding="utf-8")
+    finally:
+        window.settings = None  # avoid the destructor rewriting the file
+        window.deleteLater()
+
+
+def test_nuitka_build_is_detected_as_frozen(monkeypatch) -> None:
+    """Nuitka sets __compiled__ instead of sys.frozen; both must count.
+
+    Without this, the compiled .exe believed it was a plain script, saw
+    the project markers and wrote its .ini into %LOCALAPPDATA% instead of
+    next to itself.
+    """
+    monkeypatch.setattr(extract_text_gui.sys, "frozen", False, raising=False)
+    monkeypatch.setitem(extract_text_gui.__dict__, "__compiled__", object())
+    assert extract_text_gui.is_frozen()
+
+
+def test_nuitka_build_stores_settings_next_to_the_exe(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """sys.executable points into the temp unpack dir; argv[0] does not."""
+    exe = tmp_path / "webpage-text-extractor.exe"
+    exe.write_bytes(b"MZ")
+    unpacked = tmp_path / "onefile_123_tmp" / "webpage-text-extractor.exe"
+    unpacked.parent.mkdir()
+    unpacked.write_bytes(b"MZ")
+
+    monkeypatch.setitem(extract_text_gui.__dict__, "__compiled__", object())
+    monkeypatch.setattr(
+        extract_text_gui.sys, "argv", [str(exe)], raising=False
+    )
+    monkeypatch.setattr(
+        extract_text_gui.sys, "executable", str(unpacked), raising=False
+    )
+    monkeypatch.delenv("APPIMAGE", raising=False)
+
+    assert extract_text_gui.app_dir() == tmp_path
+    assert extract_text_gui.settings_path() == tmp_path / extract_text_gui.SETTINGS_FILE_NAME
+
+
+def test_appimage_launch_folder_is_the_appimage_folder(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """app_dir() must report the folder of the .AppImage, not the mount."""
+    launcher = tmp_path / "webpage-text-extractor-x86_64.AppImage"
+    launcher.write_bytes(b"#!/bin/sh\n")
+    mount = tmp_path / ".mount_abc" / "usr" / "bin"
+    mount.mkdir(parents=True)
+    monkeypatch.setitem(extract_text_gui.__dict__, "__compiled__", object())
+    monkeypatch.setenv("APPIMAGE", str(launcher))
+    monkeypatch.setattr(
+        extract_text_gui.sys, "argv", [str(mount / "webpage-text-extractor")]
+    )
+
+    assert extract_text_gui.app_dir() == tmp_path
+
+
+def test_app_icon_is_found_in_the_repository() -> None:
+    """The icon must be available both from the folder and when compiled."""
+    from PyQt6.QtGui import QImage
+    from PyQt6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    assert app is not None
+
+    path = extract_text_gui.resource_path(
+        "icons/png/webpage-text-extractor_256.png"
+    )
+    assert path is not None and path.is_file()
+
+    # Read the PNG straight from disk: a QApplication that was created and
+    # destroyed by a previous test leaves Qt unable to load images through
+    # the regular plugin path.
+    image = QImage(str(path))
+    assert not image.isNull()
+    assert image.width() == 256
+    assert image.height() == 256
+
+    # The SVG used by the About dialog must be there as well.
+    svg = extract_text_gui.resource_path("icons/webpage-text-extractor.svg")
+    assert svg is not None and svg.is_file()
+
+
+def test_resource_path_finds_the_translations() -> None:
+    path = extract_text_gui.resource_path(
+        "translations/webpage-text-extractor_es_ES.qm"
+    )
+    assert path is not None
+    assert path.is_file()
+
+

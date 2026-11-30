@@ -251,16 +251,129 @@ else:
 def app_dir() -> Path:
     """Folder that contains the program (the launch folder).
 
-    With a frozen executable (PyInstaller, ...) it is the folder of the
-    .exe; with a plain Python script it is the folder of this file.
+    With a frozen executable (Nuitka, PyInstaller, ...) it is the folder of
+    the .exe; with a plain Python script it is the folder of this file.
+
+    Nuitka's onefile build unpacks itself into a temporary folder and sets
+    sys.executable to that folder's copy, so sys.executable must NOT be
+    used: sys.argv[0] keeps the path of the .exe the user actually ran.
+    An AppImage mounts itself in /tmp as well, so the .AppImage file the
+    user launched is preferred there.
     """
-    if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
+    launcher = appimage_path()
+    if launcher is not None:
+        return launcher.parent
+    if is_frozen():
+        candidates = [
+            getattr(sys, "argv", [""])[0] if getattr(sys, "argv", None) else "",
+            os.environ.get("ARGV0", ""),
+            getattr(sys, "executable", "") or "",
+        ]
+        for raw in candidates:
+            if not raw:
+                continue
+            path = Path(raw).resolve()
+            if path.is_file():
+                return path.parent
+        # Last resort: any candidate, even when it does not exist yet.
+        for raw in candidates:
+            if raw:
+                return Path(raw).resolve().parent
     return Path(__file__).resolve().parent
 
 
+def resource_path(relative: str) -> Optional[Path]:
+    """Locate a data file, also when the program is compiled.
+
+    Nuitka embeds the files listed with `--include-data-files` and exposes
+    them through `__file__`; PyInstaller through `sys._MEIPASS`. When the
+    file cannot be found, None is returned and the caller falls back to
+    drawing the icon in memory.
+    """
+    candidates = []
+    if getattr(sys, "frozen", False):
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            candidates.append(Path(meipass) / relative)
+    candidates.append(BASE_DIR / relative)
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def app_icon() -> QIcon:
+    """The application icon, from disk or generated in memory.
+
+    The compiled binaries embed ``icons/png/webpage-text-extractor_256.png``
+    (Nuitka) so the window and the task bar show the icon even when the
+    program is a single file with no folder around it.
+    """
+    if QApplication.instance() is None:
+        # QPixmap needs a GUI application; without it there is nothing to
+        # draw the icon on.
+        return QIcon()
+    for relative in (
+        "icons/png/webpage-text-extractor_256.png",
+        "icons/webpage-text-extractor.svg",
+    ):
+        path = resource_path(relative)
+        if path is None:
+            continue
+        if path.suffix.lower() == ".svg":
+            pixmap = QPixmap(str(path))
+            if not pixmap.isNull():
+                return QIcon(pixmap)
+        else:
+            icon = QIcon(str(path))
+            if not icon.isNull():
+                return icon
+    return QIcon()
+
+
+def is_frozen() -> bool:
+    """True when the program runs as a compiled binary (.exe, AppImage...).
+
+    PyInstaller sets sys.frozen; Nuitka sets the __compiled__ module
+    attribute instead and leaves sys.frozen untouched, so both are checked.
+    """
+    if getattr(sys, "frozen", False):
+        return True
+    return "__compiled__" in globals()
+
+
+def is_appimage() -> bool:
+    """True when the program runs from inside an AppImage.
+
+    The AppImage mounts itself in /tmp and runs the program from there, so
+    the settings must be written next to the .AppImage file the user
+    double-clicked, not inside the temporary mount.
+    """
+    if not is_frozen():
+        return False
+    if os.environ.get("APPIMAGE"):
+        return True
+    argv = getattr(sys, "argv", None) or [""]
+    return "appimage" in str(argv[0]).lower()
+
+
+def appimage_path() -> Optional[Path]:
+    """Path of the .AppImage file the user launched, if any."""
+    raw = os.environ.get("APPIMAGE")
+    if raw:
+        return Path(raw).resolve()
+    return None
+
+
 def is_home_install(directory: Optional[Path] = None) -> bool:
-    """True when the program runs from its own repository folder."""
+    """True when the program runs from its own repository folder.
+
+    Compiled binaries (Nuitka .exe, AppImage) are always portable: they are
+    meant to be copied to any folder, so their settings always travel next
+    to them.
+    """
+    if is_frozen():
+        return False
     folder = directory or app_dir()
     return any((folder / marker).exists() for marker in HOME_MARKERS)
 
@@ -271,9 +384,17 @@ def settings_path(directory: Optional[Path] = None) -> Path:
     * Running from the original project folder -> operating system
       configuration directory (%APPDATA% on Windows, ~/.config on Linux,
       ~/Library on macOS).
-    * Running from any other folder (portable use) -> an .ini file next to
-      the program, so everything travels together with the script.
+    * Running from any other folder (portable use), and always for the
+      compiled binaries -> an .ini file next to the program, so everything
+      travels together with it.
     """
+    if is_appimage():
+        # The AppImage is mounted in a temporary folder: write the settings
+        # next to the .AppImage file itself.
+        launcher = appimage_path()
+        if launcher is not None:
+            return launcher.parent / SETTINGS_FILE_NAME
+
     if is_home_install(directory):
         base = QStandardPaths.writableLocation(
             QStandardPaths.StandardLocation.AppConfigLocation
@@ -572,7 +693,7 @@ class AboutWidget(QWidget):
 
         # Left: the program icon, centered and large.
         icon_label = QLabel()
-        pixmap = QPixmap(str(ICON_PATH))
+        pixmap = app_icon().pixmap(192, 192)
         if not pixmap.isNull():
             icon_label.setPixmap(
                 pixmap.scaled(
@@ -1040,7 +1161,7 @@ class MainWindow(QMainWindow):
         self._excl_kinds: list = [None] * NUM_EXCLUSION_SELECTORS
 
         self.setWindowTitle(APP_NAME)
-        self.setWindowIcon(QIcon(str(ICON_PATH)))
+        self.setWindowIcon(app_icon())
         self.resize(920, 720)
 
         # Apply the saved theme before building the widgets.
@@ -1049,6 +1170,9 @@ class MainWindow(QMainWindow):
         self._build_ui()
         self._build_menus()
         self._restore_settings()
+        # Create the file now: the portable .ini must exist from the very
+        # first run, even if the process is killed without closing.
+        self.remember_launch_dir()
 
     # -- translations ------------------------------------------------------
 
@@ -1089,6 +1213,14 @@ class MainWindow(QMainWindow):
             )
             if matches:
                 loaded = self.app_translator.load(str(matches[0]))
+        if not loaded and is_frozen():
+            # Compiled binaries embed the .qm files one by one (Nuitka) or
+            # keep them in a folder (PyInstaller): look for them there.
+            for name in [f"{APP_ID}_{locale_name}", f"{APP_ID}_{locale_short}"]:
+                path = resource_path(f"translations/{name}.qm")
+                if path is not None and self.app_translator.load(str(path)):
+                    loaded = True
+                    break
         if loaded:
             QApplication.installTranslator(self.app_translator)
 
@@ -1809,6 +1941,23 @@ class MainWindow(QMainWindow):
 
     # -- quick setup (new location) -----------------------------------------
 
+    def remember_launch_dir(self) -> bool:
+        """Store the launch folder and flush the settings file.
+
+        Writing the file right away means the portable .ini exists as soon
+        as the program starts, even if the process is killed later (no
+        closeEvent, no aboutToQuit) or the run crashes.
+
+        Returns True when this is a different folder from the last run.
+        """
+        current = str(app_dir())
+        last = self.settings.value("app/launch_dir", "", type=str)
+        self.settings.setValue("app/launch_dir", current)
+        self.settings.sync()
+        return os.path.normcase(os.path.normpath(last)) != os.path.normcase(
+            os.path.normpath(current)
+        )
+
     def quick_setup_if_needed(self) -> None:
         """Offer a quick setup when the program runs from a new location.
 
@@ -1820,13 +1969,9 @@ class MainWindow(QMainWindow):
         location itself.
         """
         current = str(app_dir())
-        last = self.settings.value("app/launch_dir", "", type=str)
         # Remember the location whether the setup is applied or skipped,
         # so the dialog appears only when the location really changes.
-        self.settings.setValue("app/launch_dir", current)
-        if os.path.normcase(os.path.normpath(last)) == os.path.normcase(
-            os.path.normpath(current)
-        ):
+        if not self.remember_launch_dir():
             return
 
         dialog = QuickSetupDialog(current, self)
@@ -2056,8 +2201,25 @@ class MainWindow(QMainWindow):
             if self.app_translator is not None:
                 app.removeTranslator(self.app_translator)
 
-        self._save_settings()
+        self.save_settings_once()
         event.accept()
+
+    def save_settings_once(self) -> None:
+        """Save the preferences, at most once per session.
+
+        Called both from closeEvent() and from QApplication.aboutToQuit, so
+        the portable .ini is written even when the window is closed by the
+        system (session end, shutdown) and closeEvent never runs.
+        """
+        if getattr(self, "_settings_saved", False):
+            return
+        self._settings_saved = True
+        try:
+            self._save_settings()
+        except (OSError, RuntimeError):
+            # A read-only location must never prevent the program from
+            # closing; QSettings already keeps the values in memory.
+            pass
 
 
 # ---------------------------------------------------------------------------
@@ -2075,8 +2237,20 @@ def main() -> int:
     # and macOS.
     app.setStyle("Fusion")
 
+    # Set WTE_DEBUG=1 to see where the settings file is written. Useful to
+    # check a portable .exe or AppImage without opening the About dialog.
+    debug = bool(os.environ.get("WTE_DEBUG"))
+    if debug:
+        print(f"frozen={is_frozen()} app_dir={app_dir()}", flush=True)
+        print(f"settings={settings_path()}", flush=True)
+
     window = MainWindow()
     window.show()
+    if debug:
+        print(f"settings_exists={window._settings_path.is_file()}", flush=True)
+    # Save the preferences even when the application quits without a
+    # closeEvent() (session end, shutdown, qApp.quit()).
+    app.aboutToQuit.connect(window.save_settings_once)
     # Offer the quick setup when the program runs from a new location.
     window.quick_setup_if_needed()
     return app.exec()

@@ -22,3 +22,10 @@ Thumbs.db
 
 # Herramientas del asistente
 .workbuddy-ai/
+
+# Compilación de los ejecutables portables (Nuitka / AppImage)
+build/
+dist/
+*.build/
+*.dist/
+*.onefile-build/

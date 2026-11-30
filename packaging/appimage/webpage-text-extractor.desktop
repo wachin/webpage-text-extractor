@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Webpage Text Extractor
+Comment=Extract all the text from a folder into a single .txt file for AI agents
+Exec=webpage-text-extractor
+Icon=webpage-text-extractor
+Terminal=false
+Categories=Utility;Development;TextTools;
+Keywords=text;extract;ai;agent;markdown;html;
+StartupWMClass=webpage-text-extractor

@@ -220,10 +220,12 @@ The GUI remembers the window size and position, the last folders, the
 exclusions and the extension-filter rules. **Where it stores them depends on
 where the script is run from:**
 
-| How the script is run | Settings file |
+| How the program is run | Settings file |
 |---|---|
-| From its own repository folder (`webpage-text-extractor/`) | Operating system configuration folder |
-| Copied to any other folder (portable use) | `webpage-text-extractor.ini` **next to the script** |
+| `python extract_text_gui.py` from its own repository folder | Operating system configuration folder |
+| `python extract_text_gui.py` copied to any other folder (portable use) | `webpage-text-extractor.ini` **next to the script** |
+| Portable `.exe` built with Nuitka | `webpage-text-extractor.ini` **next to the .exe** |
+| Portable AppImage | `webpage-text-extractor.ini` **next to the .AppImage** |
 
 The operating system folder is:
 
@@ -233,15 +235,85 @@ The operating system folder is:
 | Linux | `~/.config/wachin/webpage-text-extractor/webpage-text-extractor.ini` |
 | macOS | `~/Library/Preferences/webpage-text-extractor.ini` |
 
-The folder is treated as the original repository when one of these markers is
-found next to the script: `extract_text.py`, `README.md`, `translations/` or
-`LICENSE`. In every other case the program assumes a portable copy and keeps
-everything together with the script — so you can carry `extract_text_gui.py`
-on a USB stick or in a synced folder and your preferences travel with it.
+For a plain `extract_text_gui.py`, the folder is treated as the original
+repository when one of these markers is found next to the script:
+`extract_text.py`, `README.md`, `translations/` or `LICENSE`. In every other
+case the program assumes a portable copy and keeps everything together with
+the script.
+
+**Compiled binaries are always portable.** A Nuitka `.exe` or an AppImage
+stores its `.ini` next to itself no matter where you put it — that is what
+"portable" means for them. The file is created at startup and refreshed when
+you close the window, so it also exists after a crash or a forced kill. An
+AppImage mounts itself in a temporary folder,
+so the program uses the `APPIMAGE` environment variable to find the real
+`.AppImage` file and writes the `.ini` in its folder.
+
 Delete the `.ini` file to reset the settings.
 
-The same applies to a frozen executable created with PyInstaller: the folder
-of the `.exe` is used as the launch folder.
+### Portable builds (.exe and AppImage)
+
+Only the GUI is packaged. `extract_text.py` and `extract_text_simple.py` are
+command-line tools that need nothing but Python and are never bundled.
+
+**Windows — single portable `.exe` (Nuitka)**
+
+[Nuitka](https://nuitka.net/) compiles the Python code to C and links it with
+the C runtime. The result is a real native executable, not a self-extracting
+archive, which is why it is far less likely to be flagged as a false positive
+on VirusTotal than a PyInstaller bundle.
+
+```bash
+pip install -r requirements-build.txt
+bash tools/build_windows.sh
+```
+
+The result is `dist/webpage-text-extractor.exe`: one file, no installation,
+icon and translations inside. Copy it anywhere and it creates its `.ini`
+next to itself.
+
+**Linux — single AppImage**
+
+```bash
+pip install -r requirements-build.txt
+# appimagetool from https://github.com/AppImage/AppImageKit/releases
+bash tools/build_appimage.sh
+```
+
+The result is `dist/webpage-text-extractor-x86_64.AppImage`: one file that
+carries Python, PyQt6, the icon and the translations. Copy it to any folder,
+`chmod +x` it and run it. It creates its `.ini` next to itself.
+
+Both builds can also be produced without a local toolchain from the
+**Actions → build** workflow (manual run), which optionally publishes a
+release with the two artifacts.
+
+Both binaries always keep their preferences beside themselves: the `.ini`
+is created in the folder you run them from, so copying the file to another
+folder gives you an independent set of settings. The file is written at
+startup, so it survives a crash or a forced kill. To see exactly which
+file is in use, run the program with `WTE_DEBUG=1`:
+
+```bash
+WTE_DEBUG=1 ./webpage-text-extractor-x86_64.AppImage
+```
+
+```powershell
+$env:WTE_DEBUG = "1"; .\webpage-text-extractor.exe
+```
+
+It prints `frozen`, `app_dir` and the settings path, then keeps running
+normally.
+
+**Icons**
+
+The SVG in `icons/` is the source of truth. The PNG set and the multi-size
+`.ico` used by the builds are generated from it (and committed):
+
+```bash
+python tools/make_icons.py
+```
+
 
 ### Translating the interface
 

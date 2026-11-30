@@ -136,6 +136,7 @@ español.
 - **Multiplataforma**: funciona en Windows, Linux y macOS; el estilo `Fusion` garantiza el mismo aspecto y temas funcionales en todos.
 - **Internacionalización**: la interfaz está en inglés y todas las cadenas usan `tr()`, lista para traducir con [Qt Linguist](https://doc.qt.io/qt-6/linguist-index.html). Las traducciones están disponibles para 16 idiomas: `en_US` (idioma fuente), `es_ES`, `de_DE`, `fr_FR`, `fr_CA`, `id_ID`, `ja_JP`, `ko`, `pt_BR`, `pt_PT`, `th_TH`, `tr_TR`, `ru_RU`, `zh_CN`, `zh_TW` y `zh_HK` (ver [Traducir la interfaz](#traducir-la-interfaz)).
 - **Configuración rápida**: cuando el programa se lanza desde una nueva ubicación (por ejemplo, tras copiar `extract_text_gui.py` a otro repositorio), un pequeño diálogo permite elegir la carpeta de entrada entre las carpetas de esa ubicación; el archivo de salida se llama `<carpeta>_src.txt` y la carpeta de salida es la propia ubicación.
+- **Configuración que acompaña al programa**: ejecutado desde su propia carpeta, guarda los ajustes en la carpeta de configuración del sistema operativo; copiado a cualquier otra carpeta, crea un `.ini` portable junto al script (ver [Dónde se guarda la configuración](#dónde-se-guarda-la-configuración)).
 - **Sección "Source and destination tree"**: debajo de *Source and destination*, cuatro selectores de carpeta de entrada (*Input folder*) con su botón *Browse…*; el contenido de esas carpetas se escribe al **principio del archivo `.txt` de salida** como el comando `tree` (solo nombres), y los archivos dentro de esas carpetas **no se extraen** — solo aparecen sus nombres en el listado.
 
 El icono del programa es [`icons/webpage-text-extractor.svg`](icons/webpage-text-extractor.svg), un SVG sencillo (sin filtros ni efectos raster) que puedes editar con [Inkscape](https://inkscape.org/).
@@ -145,6 +146,106 @@ El icono del programa es [`icons/webpage-text-extractor.svg`](icons/webpage-text
 **Pestaña Exclusiones** — 18 selectores, *Mostrar archivos y carpetas ocultos* para revelar elementos como `.git`, y *Agregar varias carpetas…* para rellenar varios selectores de una vez:
 
 ![Pestaña Exclusiones de la interfaz gráfica](images/02-exclusions.png)
+
+### Dónde se guarda la configuración
+
+La interfaz recuerda el tamaño y la posición de la ventana, las últimas
+carpetas, las exclusiones y las reglas del filtro de extensiones. **Dónde los
+guarda depende de cómo se ejecute:**
+
+| Cómo se ejecuta | Archivo de configuración |
+|---|---|
+| `python extract_text_gui.py` desde su propia carpeta del repositorio | Carpeta de configuración del sistema |
+| `python extract_text_gui.py` copiado a otra carpeta (portable) | `webpage-text-extractor.ini` **junto al script** |
+| `.exe` portable creado con Nuitka | `webpage-text-extractor.ini` **junto al .exe** |
+| AppImage portable | `webpage-text-extractor.ini` **junto al .AppImage** |
+
+La carpeta del sistema operativo es:
+
+| Sistema | Ruta |
+|---|---|
+| Windows | `%LOCALAPPDATA%\wachin\webpage-text-extractor\webpage-text-extractor.ini` |
+| Linux | `~/.config/wachin/webpage-text-extractor/webpage-text-extractor.ini` |
+| macOS | `~/Library/Preferences/webpage-text-extractor.ini` |
+
+Al ejecutar el script directamente, se considera que estás en el repositorio
+original si junto al script existe alguno de estos marcadores:
+`extract_text.py`, `README.md`, `translations/` o `LICENSE`. En cualquier otro
+caso el programa supone que es una copia portable y guarda todo junto al
+script.
+
+**Los binarios compilados son siempre portables**: el `.exe` de Nuitka y el
+AppImage escriben su `.ini` a su lado, esté donde esté. El AppImage se monta en
+una carpeta temporal, así que el programa usa la variable de entorno `APPIMAGE`
+para localizar el `.AppImage` real y escribir allí el `.ini`.
+
+Borra el archivo `.ini` para restablecer la configuración.
+
+### Compilaciones portables (.exe y AppImage)
+
+Solo se empaqueta la interfaz gráfica. `extract_text.py` y
+`extract_text_simple.py` son herramientas de terminal que solo necesitan Python
+y nunca se incluyen en un ejecutable.
+
+**Windows — un único `.exe` portable (Nuitka)**
+
+[Nuitka](https://nuitka.net/) compila el código Python a C y lo enlaza con la
+biblioteca de C. El resultado es un ejecutable nativo de verdad, no un archivo
+autodescomprimible, y por eso es mucho menos probable que VirusTotal lo marque
+como falso positivo en comparación con un paquete de PyInstaller.
+
+```bash
+pip install -r requirements-build.txt
+bash tools/build_windows.sh
+```
+
+El resultado es `dist/webpage-text-extractor.exe`: un solo archivo, sin
+instalación, con el icono y las traducciones dentro. Cópialo donde quieras y
+creará su `.ini` a su lado.
+
+**Linux — un AppImage único**
+
+```bash
+pip install -r requirements-build.txt
+# appimagetool desde https://github.com/AppImage/AppImageKit/releases
+bash tools/build_appimage.sh
+```
+
+El resultado es `dist/webpage-text-extractor-x86_64.AppImage`: un solo archivo
+que lleva dentro Python, PyQt6, el icono y las traducciones. Cópialo a
+cualquier carpeta, dale permiso de ejecución (`chmod +x`) y ejecútalo. Crea su
+`.ini` a su lado.
+
+Ambas compilaciones también se pueden generar sin herramientas locales desde el
+flujo de trabajo **Actions → build** (ejecución manual), que opcionalmente
+publica una release con los dos artefactos.
+
+Los dos binarios guardan siempre sus preferencias a su lado: el `.ini` se crea
+en la carpeta desde la que los ejecutes, así que copiar el archivo a otra
+carpeta te da un juego de configuraciones independiente. El archivo se escribe
+al arrancar, de modo que sobrevive a un cierre forzado o a un fallo. Para ver
+exactamente qué archivo se está usando, ejecuta el programa con `WTE_DEBUG=1`:
+
+```bash
+WTE_DEBUG=1 ./webpage-text-extractor-x86_64.AppImage
+```
+
+```powershell
+$env:WTE_DEBUG = "1"; .\webpage-text-extractor.exe
+```
+
+Muestra `frozen`, `app_dir` y la ruta de configuración, y luego sigue
+funcionando con normalidad.
+
+**Iconos**
+
+El SVG de `icons/` es la fuente. El juego de PNG y el `.ico` multirresolución
+que usan las compilaciones se generan a partir de él (y se versionan):
+
+```bash
+python tools/make_icons.py
+```
+
 
 ### Traducir la interfaz
 

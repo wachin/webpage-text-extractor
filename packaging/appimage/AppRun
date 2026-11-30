@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+#
+# AppRun — Entry point of the AppImage.
+#
+# The AppImage mounts itself in a temporary folder (/tmp/.mount_XXXX) and the
+# program runs from there. The settings file must be created next to the
+# .AppImage file the user launched, not inside that temporary mount, so the
+# runtime variable APPIMAGE (which points to the real .AppImage path) is
+# exported and extract_text_gui.py writes the .ini in that folder.
+#
+set -eu
+
+HERE="$(dirname "$(readlink -f "$0")")"
+
+# Path of the real .AppImage, so the program can find its launch folder.
+export APPIMAGE="${APPIMAGE:-$0}"
+
+export PATH="$HERE/usr/bin:${PATH}"
+export LD_LIBRARY_PATH="$HERE/usr/lib:${LD_LIBRARY_PATH:-}"
+export QT_PLUGIN_PATH="$HERE/usr/plugins:${QT_PLUGIN_PATH:-}"
+export QT_QPA_PLATFORM_PLUGIN_PATH="$HERE/usr/plugins/platforms:${QT_QPA_PLATFORM_PLUGIN_PATH:-}"
+export XDG_DATA_DIRS="$HERE/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export GSETTINGS_BACKEND="${GSETTINGS_BACKEND:-memory}"
+
+exec "$HERE/usr/bin/webpage-text-extractor" "$@"
