@@ -203,6 +203,7 @@ with any available locale, for example `es_ES.UTF-8` for Spanish.
 - **Multiplatform**: runs on Windows, Linux and macOS; the `Fusion` style guarantees the same look and working themes everywhere.
 - **Internationalization**: the interface is written in English and every string uses `tr()`, ready to be translated with [Qt Linguist](https://doc.qt.io/qt-6/linguist-index.html). Translations are available for 16 languages: `en_US` (source), `es_ES`, `de_DE`, `fr_FR`, `fr_CA`, `id_ID`, `ja_JP`, `ko`, `pt_BR`, `pt_PT`, `th_TH`, `tr_TR`, `ru_RU`, `zh_CN`, `zh_TW` and `zh_HK` (see [Translating the interface](#translating-the-interface)).
 - **Quick setup**: when the program is launched from a new location (for example after copying `extract_text_gui.py` into another repository), a small dialog offers to pick the input folder from the folders of that location; the output file is named `<folder>_src.txt` and the output folder becomes the location itself.
+- **Settings that follow the script**: run from its own repository folder, the GUI saves its configuration in the operating system's per-user folder; copied to any other folder, it creates a portable `.ini` file next to the script (see [Where the settings are stored](#where-the-settings-are-stored)).
 - **Source and destination tree**: below *Source and destination*, four *Input folder* selectors with their *Browse…* button; the contents of those folders are written at the **beginning of the output `.txt`** like the `tree` command (names only), and the files inside those folders are **not extracted** — only their names appear in the listing.
 
 The program icon is [`icons/webpage-text-extractor.svg`](icons/webpage-text-extractor.svg), a plain SVG (no filters or raster effects) that you can edit with [Inkscape](https://inkscape.org/).
@@ -212,6 +213,35 @@ The program icon is [`icons/webpage-text-extractor.svg`](icons/webpage-text-extr
 **Exclusions tab** — 18 selectors, *Show hidden files and folders* to reveal entries such as `.git`, and *Add multiple folders…* to fill several selectors at once:
 
 ![Exclusions tab of the graphical interface](images/02-exclusions.png)
+
+### Where the settings are stored
+
+The GUI remembers the window size and position, the last folders, the
+exclusions and the extension-filter rules. **Where it stores them depends on
+where the script is run from:**
+
+| How the script is run | Settings file |
+|---|---|
+| From its own repository folder (`webpage-text-extractor/`) | Operating system configuration folder |
+| Copied to any other folder (portable use) | `webpage-text-extractor.ini` **next to the script** |
+
+The operating system folder is:
+
+| System | Path |
+|---|---|
+| Windows | `%LOCALAPPDATA%\wachin\webpage-text-extractor\webpage-text-extractor.ini` |
+| Linux | `~/.config/wachin/webpage-text-extractor/webpage-text-extractor.ini` |
+| macOS | `~/Library/Preferences/webpage-text-extractor.ini` |
+
+The folder is treated as the original repository when one of these markers is
+found next to the script: `extract_text.py`, `README.md`, `translations/` or
+`LICENSE`. In every other case the program assumes a portable copy and keeps
+everything together with the script — so you can carry `extract_text_gui.py`
+on a USB stick or in a synced folder and your preferences travel with it.
+Delete the `.ini` file to reset the settings.
+
+The same applies to a frozen executable created with PyInstaller: the folder
+of the `.exe` is used as the launch folder.
 
 ### Translating the interface
 
