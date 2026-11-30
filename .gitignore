@@ -19,3 +19,6 @@ Thumbs.db
 # Editores
 .vscode/
 .idea/
+
+# Herramientas del asistente
+.workbuddy-ai/

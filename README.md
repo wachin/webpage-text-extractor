@@ -2,7 +2,7 @@
 
 # webpage-text-extractor
 
-**Extract all text from a folder — like a web page saved with `Ctrl + S` in Chrome o from a git repo — and concatenate it into a single `.txt` file ready to send to an AI agent.**
+**Extract all text from a folder — like a web page saved with `Ctrl + S` in Chrome or from a git repo — and concatenate it into a single `.txt` file ready to send to an AI agent.**
 
 [![Python](https://img.shields.io/badge/Python-3.6%2B-blue.svg)](https://www.python.org/)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
@@ -272,7 +272,7 @@ and to any regional variant of the same language.
 ### Command-line arguments version (recommended)
 
 ```bash
-python extract_text.py <DIRECTORY> [-o OUTPUT_FILE] [-v]
+python extract_text.py <DIRECTORY> [-o OUTPUT_FILE] [-v] [--version]
 ```
 
 | Argument | Description | Default |
@@ -280,17 +280,22 @@ python extract_text.py <DIRECTORY> [-o OUTPUT_FILE] [-v]
 | `directory` | Folder containing files to analyze | `Promts` |
 | `-o`, `--output` | Output file name | `<directory>_src.txt` |
 | `-v`, `--verbose` | Show each processed file in console | disabled |
+| `--version` | Print the version and exit | — |
 
 The output file must be **outside** the input folder. The program stops with an
 error if it is inside, so it can never overwrite the files being analyzed.
+
+Files are processed in alphabetical order (folders and files), so running the
+same command twice gives byte-identical reports — handy for diffs and for
+committing the output.
 
 ### Simple version
 
 Edit the two variables at the end of `extract_text_simple.py`:
 
 ```python
-directory_to_analyze = "Promts"
-output_file = "Promts_src.txt"
+directorio_a_analizar = "Promts"
+archivo_de_salida = "Promts_src.txt"
 ```
 
 And run:
@@ -298,6 +303,27 @@ And run:
 ```bash
 python extract_text_simple.py
 ```
+
+The simple version reuses `extract_text.py`, so it must sit in the same folder;
+in exchange it produces exactly the same report (same encoding detection, same
+headers) as the command-line version.
+
+### Report format
+
+All three tools write the same separators. They are **never translated**, even
+when the GUI runs in Spanish, Japanese, etc., so the report is always parseable
+with the same strings:
+
+```text
+--- Text file content: <path> ---
+--- Mention only: <path> ---
+--- Non-text file: <path> ---
+--- Error reading <path>: <error> ---
+--- Directory tree: <path> ---
+```
+
+The strings live in `extract_text.py` (`header_text()`, `header_mention()`, …)
+and the GUI imports them when the file is available.
 
 ## Usage Examples
 

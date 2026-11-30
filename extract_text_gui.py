@@ -180,6 +180,69 @@ DEFAULT_EXTENSION_RULES = (
 # Control characters that are normal in text files.
 ALLOWED_CONTROLS = "\t\n\r\f\b"
 
+# ---------------------------------------------------------------------------
+# Report format
+# ---------------------------------------------------------------------------
+# The report separators are data, not interface: they are never translated, so
+# the GUI and extract_text.py produce exactly the same file and any tool that
+# parses the report always finds the same strings.
+HEADER_TEXT = "--- Text file content: {path} ---"
+HEADER_MENTION = "--- Mention only: {path} ---"
+HEADER_NON_TEXT = "--- Non-text file: {path} ---"
+HEADER_ERROR = "--- Error reading {path}: {error} ---"
+HEADER_TREE = "--- Directory tree: {path} ---"
+HEADER_SKIPPED_FOLDER = "[skipped, not a folder: {path}]"
+
+
+def header_text(path: str) -> str:
+    """Separator of an extracted text file."""
+    return HEADER_TEXT.format(path=path)
+
+
+def header_mention(path: str) -> str:
+    """Separator of a file listed without extracting its content."""
+    return HEADER_MENTION.format(path=path)
+
+
+def header_non_text(path: str) -> str:
+    """Separator of a binary file (name only)."""
+    return HEADER_NON_TEXT.format(path=path)
+
+
+def header_error(path: str, error: object) -> str:
+    """Separator that records a read error without stopping the extraction."""
+    return HEADER_ERROR.format(path=path, error=error)
+
+
+def header_tree(path: str) -> str:
+    """Separator of a `tree`-like directory listing."""
+    return HEADER_TREE.format(path=path)
+
+
+def header_skipped_folder(path: str) -> str:
+    """Separator of a tree path that is not a folder."""
+    return HEADER_SKIPPED_FOLDER.format(path=path)
+
+
+try:  # Share the exact report format with the command-line version.
+    from extract_text import (  # type: ignore[import-not-found]
+        header_error as _cli_header_error,
+        header_mention as _cli_header_mention,
+        header_non_text as _cli_header_non_text,
+        header_skipped_folder as _cli_header_skipped_folder,
+        header_text as _cli_header_text,
+        header_tree as _cli_header_tree,
+    )
+except ImportError:  # Standalone copy: keep the local definitions above.
+    pass
+else:
+    header_text = _cli_header_text
+    header_mention = _cli_header_mention
+    header_non_text = _cli_header_non_text
+    header_error = _cli_header_error
+    header_tree = _cli_header_tree
+    header_skipped_folder = _cli_header_skipped_folder
+
 
 # ---------------------------------------------------------------------------
 # Settings location
@@ -833,20 +896,10 @@ class ExtractionWorker(QThread):
             # names only — never the code of the files).
             for folder in self.tree_folders:
                 if os.path.isdir(folder):
-                    report.write(
-                        self.tr("--- Directory tree: {path} ---").format(
-                            path=folder
-                        )
-                        + "\n"
-                    )
+                    report.write(header_tree(folder) + "\n")
                     report.write("\n".join(self._tree_lines(folder)) + "\n")
                 else:
-                    report.write(
-                        self.tr("[skipped, not a folder: {path}]").format(
-                            path=folder
-                        )
-                        + "\n"
-                    )
+                    report.write(header_skipped_folder(folder) + "\n")
 
             for root, subdirs, names in os.walk(self.input_dir):
                 if cancelled:
@@ -897,13 +950,7 @@ class ExtractionWorker(QThread):
                                 ).format(path=path)
                             )
                         elif action == FILTER_MENTION:
-                            report.write(
-                                "\n"
-                                + self.tr(
-                                    "--- Mention only: {path} ---"
-                                ).format(path=path)
-                                + "\n"
-                            )
+                            report.write("\n" + header_mention(path) + "\n")
                             binary_count += 1
                             self.log_message.emit(
                                 self.tr("[mentioned only] {path}").format(
@@ -914,13 +961,7 @@ class ExtractionWorker(QThread):
                             content = read_text_file(path, force=True)
                             if content is not None:
                                 try:
-                                    report.write(
-                                        "\n"
-                                        + self.tr(
-                                            "--- Text file content: {path} ---"
-                                        ).format(path=path)
-                                        + "\n"
-                                    )
+                                    report.write("\n" + header_text(path) + "\n")
                                     report.write(content)
                                     report.write("\n")
                                     text_count += 1
@@ -930,9 +971,7 @@ class ExtractionWorker(QThread):
                                 except Exception as error:  # Keep going.
                                     report.write(
                                         "\n"
-                                        + self.tr(
-                                            "[error reading {path}: {error}]"
-                                        ).format(path=path, error=error)
+                                        + header_error(path, error)
                                         + "\n"
                                     )
                                     self.log_message.emit(
@@ -941,13 +980,7 @@ class ExtractionWorker(QThread):
                                         ).format(path=path, error=error)
                                     )
                             else:
-                                report.write(
-                                    "\n"
-                                    + self.tr(
-                                        "--- Non-text file: {path} ---"
-                                    ).format(path=path)
-                                    + "\n"
-                                )
+                                report.write("\n" + header_non_text(path) + "\n")
                                 binary_count += 1
                                 self.log_message.emit(
                                     self.tr(

@@ -32,10 +32,12 @@ Ese archivo `.txt` es mucho más fácil de manejar: lo adjuntas a tu agente de I
 
 - **Recursivo**: recorre todos los subdirectorios con `os.walk`.
 - **Detección de texto**: lee UTF-8 (con o sin BOM), UTF-16/UTF-32 con BOM y, si hace falta, ANSI/Windows-1252; los binarios (imágenes, fuentes, videos) se listan por nombre sin ensuciar la salida.
-- **Separadores claros**: cada archivo de texto va precedido de un encabezado con su ruta completa:
+- **Separadores claros**: cada archivo de texto va precedido de un encabezado con su ruta completa. Los encabezados son datos, no interfaz, así que **no se traducen**:
   ```
-  --- Contenido del archivo de texto: Blog-ejemplo/pagina.html ---
+  --- Text file content: Blog-ejemplo/pagina.html ---
   ```
+- **Orden alfabético**: los archivos y carpetas se procesan ordenados, de modo que ejecutar dos veces el mismo comando produce informes idénticos byte a byte.
+- **Formato idéntico en las tres versiones**: `extract_text.py`, `extract_text_simple.py` y la interfaz gráfica escriben exactamente los mismos separadores, incluso si la GUI está en español.
 - **Cero dependencias**: solo biblioteca estándar de Python. No necesitas `pip install` nada.
 - **Tres versiones + una interfaz gráfica**:
   - `extract_text.py` — versión con argumentos de línea de comandos (recomendada).
@@ -173,7 +175,7 @@ regional del mismo idioma.
 ### Versión con argumentos de línea de comandos (recomendada)
 
 ```bash
-python extract_text.py <DIRECTORIO> [-o ARCHIVO_SALIDA] [-v]
+python extract_text.py <DIRECTORIO> [-o ARCHIVO_SALIDA] [-v] [--version]
 ```
 
 | Argumento | Descripción | Por defecto |
@@ -181,10 +183,15 @@ python extract_text.py <DIRECTORIO> [-o ARCHIVO_SALIDA] [-v]
 | `directorio` | Carpeta que contiene los archivos a analizar | `Promts` |
 | `-o`, `--output` | Nombre del archivo de salida | `<directorio>_src.txt` |
 | `-v`, `--verbose` | Muestra en consola cada archivo procesado | desactivado |
+| `--version` | Muestra la versión y termina | — |
 
 El archivo de salida debe estar **fuera** de la carpeta de entrada. El programa
 se detiene con un error si está dentro, para no sobrescribir nunca los archivos
 que se están analizando.
+
+Los archivos y carpetas se procesan en orden alfabético, así que ejecutar dos
+veces el mismo comando produce informes idénticos byte a byte (útil para
+comparar con `diff` o para versionar la salida).
 
 ### Versión simple
 
@@ -200,6 +207,10 @@ Y ejecuta:
 ```bash
 python extract_text_simple.py
 ```
+
+Esta versión reutiliza `extract_text.py`, así que debe estar en la misma
+carpeta; a cambio produce exactamente el mismo informe (misma detección de
+codificación, mismos encabezados) que la versión de línea de comandos.
 
 ## Ejemplos de uso
 
@@ -226,26 +237,26 @@ python extract_text.py "Descargas/12 AI Blogs for Keeping Up With AI Trends in 2
 Salida en consola:
 
 ```
-  [texto]   Descargas/.../12 AI Blogs ....html
-  [texto]   Descargas/..._files/6994b812b10824a2.css
-  [omitido, no es texto] Descargas/..._files/images(6)
+  [text]   Descargas/.../12 AI Blogs ....html
+  [text]   Descargas/..._files/6994b812b10824a2.css
+  [skipped, not text] Descargas/..._files/images(6)
   ...
-Análisis completado: 22 archivos de texto, 3 binarios/omitidos.
-El informe se ha guardado en blog_ai.txt.
+Extraction completed: 22 text files, 3 non-text/skipped.
+Report saved to blog_ai.txt.
 ```
 
 Y `blog_ai.txt` quedará con este formato:
 
 ```
---- Contenido del archivo de texto: Descargas/.../12 AI Blogs ....html ---
+--- Text file content: Descargas/.../12 AI Blogs ....html ---
 <!DOCTYPE html>
 <html lang="en" ...>
 ...
 
---- Contenido del archivo de texto: Descargas/..._files/6994b812b10824a2.css
+--- Text file content: Descargas/..._files/6994b812b10824a2.css
 ...
 
---- Archivo no de texto: Descargas/..._files/images(6) ---
+--- Non-text file: Descargas/..._files/images(6) ---
 ```
 
 Ahora adjuntas **un solo archivo** a tu agente de IA y le pides lo que necesites:
@@ -292,7 +303,7 @@ El script intenta leer **todo** como texto. Primero prueba UTF-8 (con o sin BOM)
 .zip .gz .br .rar .7z .pdf .exe .dll .so
 ```
 
-Cualquier otro archivo que no se pueda decodificar como texto, o que parezca binario (bytes NUL o demasiados caracteres de control), se marca como `--- Archivo no de texto: ... ---` en la salida, solo con su nombre.
+Cualquier otro archivo que no se pueda decodificar como texto, o que parezca binario (bytes NUL o demasiados caracteres de control), se marca como `--- Non-text file: ... ---` en la salida, solo con su nombre.
 
 En la interfaz gráfica, el **Filtro por extensión** permite ajustar esto por extensión o por nombre de archivo. Con las reglas predeterminadas, un archivo SVG se escribe en el informe así, sin su código:
 

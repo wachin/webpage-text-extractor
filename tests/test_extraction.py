@@ -98,7 +98,7 @@ def test_output_inside_input_is_rejected(tmp_path: Path) -> None:
     )
 
     assert result.returncode == 1
-    assert "no puede estar dentro" in result.stderr
+    assert "cannot be inside" in result.stderr
     assert not output.exists()
 
 
@@ -280,3 +280,181 @@ def test_worker_mentions_and_ignores_filtered_files(tmp_path: Path) -> None:
     assert any("[ignored by extension filter]" in line for line in logs)
     assert any("[mentioned only]" in line for line in logs)
     assert app is not None
+
+
+# ---------------------------------------------------------------------------
+# Report format (CLI and GUI must agree)
+# ---------------------------------------------------------------------------
+
+
+def test_report_headers_are_not_translated(tmp_path: Path) -> None:
+    """The report separators are data: same strings in any UI language."""
+    from PyQt6.QtWidgets import QApplication
+
+    QApplication.instance() or QApplication([])
+    path = tmp_path / "page.html"
+
+    assert extract_text_gui.header_text(str(path)) == (
+        f"--- Text file content: {path} ---"
+    )
+    assert extract_text_gui.header_non_text(str(path)) == (
+        f"--- Non-text file: {path} ---"
+    )
+    assert extract_text_gui.header_mention(str(path)) == (
+        f"--- Mention only: {path} ---"
+    )
+
+
+def test_cli_and_gui_write_the_same_report(tmp_path: Path) -> None:
+    """Both tools share the header strings and the byte layout."""
+    from PyQt6.QtWidgets import QApplication
+
+    QApplication.instance() or QApplication([])
+
+    input_dir = tmp_path / "page"
+    input_dir.mkdir()
+    (input_dir / "index.html").write_text("<html>Hola</html>", encoding="utf-8")
+    # A binary file without a default filter rule, so the GUI writes it with
+    # the same "Non-text file" separator the CLI uses.
+    (input_dir / "data.bin").write_bytes(b"\x00\x01\x02\x00")
+    cli_report = tmp_path / "cli.txt"
+    gui_report = tmp_path / "gui.txt"
+
+    extract_text.analizar_directorio(str(input_dir), str(cli_report))
+    worker = extract_text_gui.ExtractionWorker(
+        str(input_dir), str(gui_report), [], [], []
+    )
+    worker.run()
+
+    assert cli_report.read_text(encoding="utf-8") == gui_report.read_text(
+        encoding="utf-8"
+    )
+
+
+def test_gui_mention_header_matches_cli_header() -> None:
+    from PyQt6.QtWidgets import QApplication
+
+    QApplication.instance() or QApplication([])
+
+    path = "site/assets/design.svg"
+    assert extract_text_gui.header_mention(path) == extract_text.header_mention(
+        path
+    )
+    assert extract_text_gui.header_text(path) == extract_text.header_text(path)
+    assert extract_text_gui.header_non_text(path) == extract_text.header_non_text(
+        path
+    )
+
+
+def test_cli_walks_files_in_sorted_order(tmp_path: Path) -> None:
+    input_dir = tmp_path / "page"
+    input_dir.mkdir()
+    for name in ("c.txt", "a.txt", "b.txt"):
+        (input_dir / name).write_text(name, encoding="utf-8")
+    output = tmp_path / "report.txt"
+
+    extract_text.analizar_directorio(str(input_dir), str(output))
+    report = output.read_text(encoding="utf-8")
+
+    assert report.index("a.txt") < report.index("b.txt") < report.index("c.txt")
+
+
+# ---------------------------------------------------------------------------
+# Simple version
+# ---------------------------------------------------------------------------
+
+
+def test_simple_script_reads_ansi_files(tmp_path: Path) -> None:
+    """The simple version must reuse the robust decoding of extract_text.py."""
+    work = tmp_path / "simple"
+    work.mkdir()
+    for name in ("extract_text.py", "extract_text_simple.py"):
+        source = REPO_ROOT / name
+        (work / name).write_text(
+            source.read_text(encoding="utf-8"), encoding="utf-8"
+        )
+    page = work / "Promts"
+    page.mkdir()
+    (page / "notas.html").write_bytes("<p>café</p>".encode("cp1252"))
+
+    result = subprocess.run(
+        [sys.executable, str(work / "extract_text_simple.py")],
+        cwd=str(work),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+
+    assert result.returncode == 0, result.stderr
+    report = (work / "Promts_src.txt").read_text(encoding="utf-8")
+    assert "café" in report
+    assert "--- Text file content:" in report
+
+
+# ---------------------------------------------------------------------------
+# Settings location (OS folder vs portable .ini)
+# ---------------------------------------------------------------------------
+
+
+def _make_home(folder: Path) -> None:
+    (folder / "extract_text.py").write_text("", encoding="utf-8")
+
+
+def test_home_install_detection(tmp_path: Path) -> None:
+    home = tmp_path / "webpage-text-extractor"
+    home.mkdir()
+    portable = tmp_path / "usb"
+    portable.mkdir()
+
+    assert not extract_text_gui.is_home_install(home)
+    _make_home(home)
+    assert extract_text_gui.is_home_install(home)
+    assert not extract_text_gui.is_home_install(portable)
+
+    # Any single marker is enough.
+    for marker in extract_text_gui.HOME_MARKERS:
+        folder = tmp_path / f"m-{marker.replace('.', '_')}"
+        folder.mkdir()
+        (folder / marker).write_text("", encoding="utf-8")
+        assert extract_text_gui.is_home_install(folder)
+
+
+def test_portable_settings_live_next_to_the_script(tmp_path: Path) -> None:
+    path = extract_text_gui.settings_path(tmp_path)
+
+    assert path == tmp_path / extract_text_gui.SETTINGS_FILE_NAME
+    assert path.name == "webpage-text-extractor.ini"
+
+
+def test_home_install_settings_leave_the_project_folder(tmp_path: Path) -> None:
+    home = tmp_path / "webpage-text-extractor"
+    home.mkdir()
+    _make_home(home)
+
+    path = extract_text_gui.settings_path(home)
+
+    assert path.name == extract_text_gui.SETTINGS_FILE_NAME
+    assert home not in path.parents
+
+
+def test_create_settings_writes_the_portable_ini(tmp_path: Path) -> None:
+    settings = extract_text_gui.create_settings(tmp_path)
+    settings.setValue("ui/test", "ok")
+    settings.sync()
+
+    ini = tmp_path / extract_text_gui.SETTINGS_FILE_NAME
+    assert ini.is_file()
+    content = ini.read_text(encoding="utf-8")
+    assert "[ui]" in content
+    assert "test=ok" in content
+
+
+def test_create_settings_builds_missing_folders(tmp_path: Path) -> None:
+    target = tmp_path / "new" / "nested"
+    settings = extract_text_gui.create_settings(target)
+    settings.setValue("a", 1)
+    settings.sync()
+
+    assert (target / extract_text_gui.SETTINGS_FILE_NAME).is_file()
+
