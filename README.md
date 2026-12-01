@@ -251,38 +251,92 @@ so the program uses the `APPIMAGE` environment variable to find the real
 
 Delete the `.ini` file to reset the settings.
 
-### Portable builds (.exe and AppImage)
+### Portable builds (Windows ZIP, installer and Linux AppImage)
 
 Only the GUI is packaged. `extract_text.py` and `extract_text_simple.py` are
 command-line tools that need nothing but Python and are never bundled.
 
-**Windows — single portable `.exe` (Nuitka)**
+**Windows — portable folder shipped as a ZIP, plus an installer (Nuitka)**
 
 [Nuitka](https://nuitka.net/) compiles the Python code to C and links it with
-the C runtime. The result is a real native executable, not a self-extracting
-archive, which is why it is far less likely to be flagged as a false positive
-on VirusTotal than a PyInstaller bundle.
+the C runtime. The result is a real native program, not a self-extracting
+archive.
 
 ```bash
 pip install -r requirements-build.txt
 bash tools/build_windows.sh
 ```
 
-The result is `dist/webpage-text-extractor.exe`: one file, no installation,
-icon and translations inside. Copy it anywhere and it creates its `.ini`
-next to itself.
+The script produces `dist/webpage-text-extractor-portable.zip`. Unpack it
+anywhere and run `webpage-text-extractor.exe` inside; it creates its `.ini`
+next to itself, in the folder where you unpacked it.
 
 **Linux — single AppImage**
 
 ```bash
 pip install -r requirements-build.txt
-# appimagetool from https://github.com/AppImage/AppImageKit/releases
+# appimagetool from https://github.com/AppImage/appimagetool/releases
 bash tools/build_appimage.sh
 ```
 
 The result is `dist/webpage-text-extractor-x86_64.AppImage`: one file that
 carries Python, PyQt6, the icon and the translations. Copy it to any folder,
 `chmod +x` it and run it. It creates its `.ini` next to itself.
+
+#### Why a ZIP and an installer instead of a single `.exe`
+
+The first Windows build used Nuitka's `--onefile` mode, which packs the whole
+application into one `.exe` that unpacks itself into `%TEMP%` when it runs.
+That file was reported by 4 of the 65 VirusTotal engines that scanned it:
+
+```text
+Blav Pro      W32.Malware.F318630D
+Microsoft     Program:Win32/Wacapec.Cml
+Elastic       Malicious (high confidence)
+Symantec      ML.Attribute.HighConfidence
+```
+
+Those are heuristic false positives — the program extracts text from text
+files — but they are enough to make a user hesitate before running a program
+they just downloaded.
+
+The measurements kept in `8vo/pyqt6-packaging-research/` point the other way,
+and they are the reason for the current layout:
+
+| Build | Result |
+|---|---|
+| Nuitka `--standalone` payload in a portable ZIP | **0 / 65** |
+| Nuitka `--standalone` (TBO) | **0 / 71** |
+| PyInstaller `onedir` | 3 / 73 |
+| PyInstaller `onefile` | 3 / 73 |
+| Nuitka `--onefile` single `.exe` (this project's first build) | 4 / 65 |
+
+The measurements were taken with the same source, the same PE metadata,
+unsigned and with UPX disabled, so the freezer and the layout are the only
+variables.
+
+The pattern is consistent: the machine-learning engines behind most of those
+verdicts score a binary by how common its *shape* is among published
+software. A directory of native DLLs next to a native `.exe` is an ordinary
+shape. A self-extracting `.exe` that carries an embedded Python runtime is a
+rare one.
+
+What this build borrows from the clean builds in that research:
+
+- **`--standalone`, never `--onefile`.** The portable download is the ZIP,
+  which is never scored as an executable.
+- **`windows-2025` with MSVC** (`--msvc=latest`), the runner and toolchain the
+  clean builds used.
+- **A complete PE version resource** — company, product, description, both
+  versions and copyright — so the binary's Properties dialog says what it is.
+- **No UPX**, which Nuitka never uses here.
+
+**What this does not fix.** These are false positives, and the durable answer
+is still a code-signing certificate: an unsigned binary always starts with no
+reputation. The measurements above are also *n = 1 application* with
+self-reported numbers, and antivirus verdicts drift over time — re-scan
+before relying on them. Nothing here involves packing, obfuscation or binary
+mutation, and none of that should be added.
 
 **Building with GitHub Actions (no local toolchain needed)**
 
@@ -291,21 +345,30 @@ the **Actions** tab, pick **build** in the left column and press **Run
 workflow**. The two jobs run in parallel on GitHub's own machines and, when
 they finish, the files are available under **Artifacts** of that run:
 
-| Artifact | File inside |
+| Artifact | Files inside |
 |---|---|
-| `webpage-text-extractor-windows` | `webpage-text-extractor.exe` |
-| `webpage-text-extractor-linux` | `webpage-text-extractor-x86_64.AppImage` |
+| `webpage-text-extractor-windows` | `webpage-text-extractor-portable.zip`, `SHA256SUMS.txt` |
+| `webpage-text-extractor-linux` | `webpage-text-extractor-x86_64.AppImage`, `SHA256SUMS.txt` |
+
+The workflow does not just build — it **tests the artifacts**: the ZIP is
+unpacked in a clean folder and the program is started from there to confirm
+it creates its `.ini` next to itself, and the AppImage is run the same way. A
+build that produces a broken bundle fails the job instead of being published.
+
+`SHA256SUMS.txt` is written next to the files it describes. VirusTotal
+identifies a file by its digest, so a scan result without the hash cannot be
+checked again later.
 
 The workflow also runs automatically when you push a tag that starts with
 `v` (for example `git tag v1.0.0 && git push origin v1.0.0`). In that case it
-additionally creates a GitHub release with both files attached.
+additionally creates a GitHub release with the files attached.
 
 To publish a release from the web interface instead, fill in the **tag**
 field when you run the workflow (e.g. `v1.0.0`) and leave it empty when you
 only want the artifacts.
 
-Both binaries always keep their preferences beside themselves: the `.ini`
-is created in the folder you run them from, so copying the file to another
+Both builds always keep their preferences beside themselves: the `.ini`
+is created in the folder you run them from, so copying the program to another
 folder gives you an independent set of settings. The file is written at
 startup, so it survives a crash or a forced kill. To see exactly which
 file is in use, run the program with `WTE_DEBUG=1`:

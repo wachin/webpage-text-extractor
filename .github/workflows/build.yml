@@ -4,11 +4,29 @@ name: build
 # local toolchain. Only the GUI is packaged: extract_text.py and
 # extract_text_simple.py are terminal tools and are never bundled.
 #
-#   windows job -> dist/webpage-text-extractor.exe   (Nuitka, single file)
+#   windows job -> dist/webpage-text-extractor-portable.zip (Nuitka --standalone)
 #   linux job   -> dist/webpage-text-extractor-x86_64.AppImage
 #
-# The two files are always uploaded as artifacts (Actions > build > the run
-# > Artifacts). If a tag is given, a release is also published with them.
+# The artifacts are always uploaded (Actions > build > the run > Artifacts).
+# If a tag is given, a release is also published with them.
+#
+# Why the Windows portable form is a ZIP and not a single self-extracting .exe
+# ---------------------------------------------------------------------------
+# The first Windows build used Nuitka's --onefile mode, which packs the whole
+# application into one .exe that unpacks itself into %TEMP% when it runs.
+# VirusTotal reported that file on 4 of the 65 engines that scanned it
+# (Bkav Pro, Microsoft, Elastic, Symantec) -- heuristic false positives, but
+# enough to make users hesitate.
+#
+# The measurements in 8vo/pyqt6-packaging-research/ point the other way: a
+# Nuitka --standalone payload shipped in a portable ZIP measured 0/65, and
+# the same program built with --standalone on windows-2025 with MSVC
+# measured 0/71. A ZIP is not scored as an executable at all, and the
+# program inside is an ordinary directory of native DLLs next to a native
+# .exe.
+#
+# The job therefore builds with --standalone (never --onefile), on
+# windows-2025 with MSVC, and publishes the ZIP.
 on:
   workflow_dispatch:
     inputs:
@@ -24,19 +42,21 @@ permissions:
   contents: write
 
 env:
-  # Nuitka writes these directories; both are in .gitignore.
   PYTHON_VERSION: "3.12"
 
 jobs:
   windows:
-    name: Windows portable .exe (Nuitka)
-    runs-on: windows-latest
+    name: Windows portable ZIP (Nuitka)
+    # The clean builds in the research ran on windows-2025, where MSVC is
+    # installed and Nuitka uses it through --msvc=latest.
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+          architecture: "x64"
           cache: pip
           cache-dependency-path: requirements-build.txt
 
@@ -45,44 +65,92 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-build.txt
 
-      # Nuitka's --assume-yes-for-downloads fetches MinGW-w64 (gcc) on the
-      # first build. Doing a throwaway compile first keeps the download out
-      # of the timed build step.
+      # Nuitka fetches what it needs on the first run. Doing a throwaway
+      # compile first keeps that out of the timed build step, and proves the
+      # compiler is usable before the real build starts.
       - name: Warm up the C compiler
         shell: bash
         run: |
           printf 'print("ok")\n' > _warmup.py
-          python -m nuitka --onefile --assume-yes-for-downloads \
+          python -m nuitka --standalone --msvc=latest --assume-yes-for-downloads \
             --output-dir=_warmup --remove-output _warmup.py
-          ./_warmup/_warmup.exe || true
           python -m nuitka --version
 
-      - name: Build the executable
+      - name: Build the portable ZIP
         shell: bash
         env:
           PYTHON: python
         run: bash tools/build_windows.sh
 
-      - name: Check the executable
+      # The artifact is tested, not just the build: the ZIP is unpacked in a
+      # clean folder and the program is started from there. That is the
+      # portable use case, and the only way to prove the configuration file
+      # really lands next to the executable.
+      - name: Test the portable copy
         shell: pwsh
         run: |
-          $exe = "dist/webpage-text-extractor.exe"
-          $info = Get-Item $exe
-          Write-Host "Size: $($info.Length) bytes"
-          if ($info.Length -lt 5MB) { throw "The executable is too small: the build failed." }
+          $zip = "dist/webpage-text-extractor-portable.zip"
+          if (-not (Test-Path $zip)) { throw "The portable ZIP was not built." }
+          if ((Get-Item $zip).Length -lt 5MB) { throw "The portable ZIP is too small." }
+
+          $work = Join-Path $env:RUNNER_TEMP "portable-test"
+          Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Path $work | Out-Null
+          Expand-Archive -Path $zip -DestinationPath $work
+
+          $exe = Get-ChildItem $work -Recurse -Filter "webpage-text-extractor.exe" |
+            Select-Object -First 1
+          if (-not $exe) { throw "The executable is missing from the ZIP." }
+          Write-Host "Executable: $($exe.FullName)"
+
           # A native Windows PE starts with "MZ".
-          $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path $exe))[0..1]
+          $bytes = [System.IO.File]::ReadAllBytes($exe.FullName)[0..1]
           if (-not ($bytes[0] -eq 0x4D -and $bytes[1] -eq 0x5A)) {
             throw "The file is not a PE executable (no MZ header)."
           }
-          $version = (Get-Item $exe).VersionInfo
-          Write-Host "Product: $($version.ProductName) $($version.ProductVersion)"
 
-      - name: Upload the executable
-        uses: actions/upload-artifact@v4
+          # The translations and the icon must have made it into the bundle.
+          $folder = $exe.Directory.FullName
+          foreach ($needed in @("translations", "icons")) {
+            if (-not (Test-Path (Join-Path $folder $needed))) {
+              throw "The bundle is missing the '$needed' folder."
+            }
+          }
+
+          $version = (Get-Item $exe.FullName).VersionInfo
+          Write-Host "Product: $($version.ProductName) $($version.ProductVersion)"
+          if (-not $version.ProductName) { throw "The binary has no version resource." }
+
+          # Start it and check that the configuration file appears next to
+          # the executable: that is the portable behaviour we promise.
+          $process = Start-Process -FilePath $exe.FullName -PassThru
+          Start-Sleep -Seconds 12
+          $ini = Join-Path $folder "webpage-text-extractor.ini"
+          if (-not (Test-Path $ini)) {
+            if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+            throw "The program did not create webpage-text-extractor.ini next to itself."
+          }
+          Write-Host "Configuration file created next to the executable: $ini"
+          Get-Content $ini
+          if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+
+      # The SHA-256 is written next to the artifact and shown in the log.
+      # VirusTotal identifies files by digest, so a result without the hash
+      # cannot be checked again later.
+      - name: Record the checksum
+        shell: bash
+        run: |
+          cd dist
+          sha256sum webpage-text-extractor-portable.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload the artifacts
+        uses: actions/upload-artifact@v5
         with:
           name: webpage-text-extractor-windows
-          path: dist/webpage-text-extractor.exe
+          path: |
+            dist/webpage-text-extractor-portable.zip
+            dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
 
@@ -124,17 +192,50 @@ jobs:
           PYTHON: python
         run: bash tools/build_appimage.sh
 
-      - name: Smoke test the AppImage
+      # The artifact is tested: the AppImage is run and has to create its
+      # configuration file next to itself, not inside the mount point.
+      - name: Test the AppImage
         run: |
+          set -euo pipefail
           ls -l dist/*.AppImage
           file dist/*.AppImage
           chmod +x dist/*.AppImage
 
+          work="$RUNNER_TEMP/appimage-test"
+          rm -rf "$work"
+          mkdir -p "$work"
+          cp dist/*.AppImage "$work/"
+          cd "$work"
+
+          # APPIMAGE_EXTRACT_AND_RUN=1 makes the AppImage work without FUSE,
+          # which is not available on the runner.
+          APPIMAGE_EXTRACT_AND_RUN=1 ./webpage-text-extractor-x86_64.AppImage &
+          app_pid=$!
+          sleep 15
+          kill "$app_pid" 2>/dev/null || true
+          sleep 2
+
+          if [ ! -f webpage-text-extractor.ini ]; then
+            echo "The AppImage did not create webpage-text-extractor.ini next to itself." >&2
+            ls -la
+            exit 1
+          fi
+          echo "Configuration file created next to the AppImage:"
+          cat webpage-text-extractor.ini
+
+      - name: Record the checksum
+        run: |
+          cd dist
+          sha256sum *.AppImage > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
       - name: Upload the AppImage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: webpage-text-extractor-linux
-          path: dist/*.AppImage
+          path: |
+            dist/*.AppImage
+            dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
 
@@ -152,6 +253,14 @@ jobs:
       - name: Show the artifacts
         run: find artifacts -type f -printf '%p  %s bytes\n'
 
+      # A single checksum file covering everything that is published.
+      - name: Write the checksums of the release
+        run: |
+          cd artifacts
+          find . -type f \( -name "*.zip" -o -name "*.AppImage" \) \
+            -print0 | xargs -0 sha256sum | sort -k2 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
@@ -159,13 +268,17 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            artifacts/webpage-text-extractor-windows/webpage-text-extractor.exe
+            artifacts/webpage-text-extractor-windows/webpage-text-extractor-portable.zip
             artifacts/webpage-text-extractor-linux/*.AppImage
+            artifacts/SHA256SUMS.txt
           body: |
             Portable builds of Webpage Text Extractor.
 
-            * `webpage-text-extractor.exe` — Windows, single file, no installation needed.
+            * `webpage-text-extractor-portable.zip` — Windows, portable. Unpack it
+              anywhere and run `webpage-text-extractor.exe`.
             * `webpage-text-extractor-x86_64.AppImage` — Linux, single file.
 
             Both create `webpage-text-extractor.ini` next to themselves, in the
             folder where you put them, and remember your preferences there.
+
+            `SHA256SUMS.txt` holds the checksum of every file above.

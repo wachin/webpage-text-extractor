@@ -624,3 +624,121 @@ def test_resource_path_finds_the_translations() -> None:
     assert path.is_file()
 
 
+
+
+# ---------------------------------------------------------------------------
+# Packaging decisions
+#
+# These tests exist because of a measured antivirus result, not because of
+# taste. The first Windows build used Nuitka's --onefile mode and was
+# reported by 4 of the 65 VirusTotal engines that scanned it. The
+# measurements kept in 8vo/pyqt6-packaging-research/ show that a
+# --standalone payload shipped in a ZIP measures 0/65, and that the same
+# payload in a minimal NSIS installer measures 1/70 while a full one
+# measures 0/67.
+#
+# So the build must not regress to --onefile, and the installer script must
+# not be "simplified" either.
+# ---------------------------------------------------------------------------
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _nuitka_arguments(script: str) -> str:
+    """Return only the Nuitka command line of a build script.
+
+    The scripts document why --onefile is not used, so the whole file
+    cannot be searched: the option has to be absent from the command that
+    is actually run, not from the prose around it.
+    """
+    lines = []
+    for line in script.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            continue
+        lines.append(stripped)
+    return "\n".join(lines)
+
+
+def test_windows_build_does_not_use_onefile() -> None:
+    """A self-extracting single .exe is the shape the engines flagged."""
+    script = (REPO_ROOT / "tools" / "build_windows.sh").read_text(encoding="utf-8")
+    arguments = _nuitka_arguments(script)
+    assert "--onefile" not in arguments, (
+        "The Windows build must not use --onefile: that shape was reported "
+        "by 4 of the 65 VirusTotal engines that scanned the first build."
+    )
+    assert "--standalone" in arguments
+
+
+def test_appimage_build_does_not_use_onefile() -> None:
+    script = (REPO_ROOT / "tools" / "build_appimage.sh").read_text(encoding="utf-8")
+    arguments = _nuitka_arguments(script)
+    assert "--onefile" not in arguments
+    assert "--standalone" in arguments
+
+
+def test_windows_build_produces_a_portable_zip() -> None:
+    """The portable form is a ZIP: a ZIP is not scored as an executable."""
+    script = (REPO_ROOT / "tools" / "build_windows.sh").read_text(encoding="utf-8")
+    assert "webpage-text-extractor-portable.zip" in script
+
+
+def test_version_file_matches_the_application_version() -> None:
+    """The VERSION file is the single source of the version string."""
+    version = (REPO_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    assert version
+    assert version == extract_text_gui.APP_VERSION, (
+        "VERSION and extract_text_gui.APP_VERSION must agree."
+    )
+
+
+def test_windows_build_sets_the_full_pe_version_resource() -> None:
+    """The clean builds in the research carried a complete version resource.
+
+    It is not a signature and it is not a guarantee, but a binary whose
+    Properties dialog says nothing about itself is a rarer shape than one
+    that names its company, product and versions.
+    """
+    script = (REPO_ROOT / "tools" / "build_windows.sh").read_text(encoding="utf-8")
+    for flag in (
+        "--company-name=",
+        "--product-name=",
+        "--file-description=",
+        "--file-version=",
+        "--product-version=",
+        "--copyright=",
+    ):
+        assert flag in script, f"The build is missing {flag}"
+
+
+def test_windows_build_converts_the_version_to_four_parts() -> None:
+    """Nuitka rejects a non-numeric version in the version resource."""
+    script = (REPO_ROOT / "tools" / "build_windows.sh").read_text(encoding="utf-8")
+    assert "WINDOWS_VERSION" in script
+    assert "--file-version=\"$WINDOWS_VERSION\"" in script
+
+
+def test_ci_builds_the_portable_zip_and_records_the_checksums() -> None:
+    """The workflow must publish what the build produces, and the hashes.
+
+    A VirusTotal result without the SHA-256 of the file cannot be checked
+    again later, because VirusTotal identifies files by digest.
+    """
+    workflow = (REPO_ROOT / ".github" / "workflows" / "build.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "webpage-text-extractor-portable.zip" in workflow
+    assert "SHA256SUMS.txt" in workflow
+    assert "sha256sum" in workflow
+    # The artifact is tested, not just built.
+    assert "Test the portable copy" in workflow
+    assert "Test the AppImage" in workflow
+
+
+def test_ci_uses_the_runner_the_clean_builds_used() -> None:
+    """The research's clean builds ran on windows-2025 with MSVC."""
+    workflow = (REPO_ROOT / ".github" / "workflows" / "build.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "windows-2025" in workflow

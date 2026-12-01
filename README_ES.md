@@ -181,33 +181,32 @@ para localizar el `.AppImage` real y escribir allí el `.ini`.
 
 Borra el archivo `.ini` para restablecer la configuración.
 
-### Compilaciones portables (.exe y AppImage)
+### Compilaciones portables (ZIP e instalador en Windows, AppImage en Linux)
 
 Solo se empaqueta la interfaz gráfica. `extract_text.py` y
 `extract_text_simple.py` son herramientas de terminal que solo necesitan Python
 y nunca se incluyen en un ejecutable.
 
-**Windows — un único `.exe` portable (Nuitka)**
+**Windows — carpeta portable en ZIP, más un instalador (Nuitka)**
 
 [Nuitka](https://nuitka.net/) compila el código Python a C y lo enlaza con la
-biblioteca de C. El resultado es un ejecutable nativo de verdad, no un archivo
-autodescomprimible, y por eso es mucho menos probable que VirusTotal lo marque
-como falso positivo en comparación con un paquete de PyInstaller.
+biblioteca de C. El resultado es un programa nativo de verdad, no un archivo
+autodescomprimible.
 
 ```bash
 pip install -r requirements-build.txt
 bash tools/build_windows.sh
 ```
 
-El resultado es `dist/webpage-text-extractor.exe`: un solo archivo, sin
-instalación, con el icono y las traducciones dentro. Cópialo donde quieras y
-creará su `.ini` a su lado.
+El script produce `dist/webpage-text-extractor-portable.zip`. Descomprímelo
+donde quieras y ejecuta el `webpage-text-extractor.exe` de dentro; crea su
+`.ini` a su lado, en la carpeta donde lo hayas descomprimido.
 
 **Linux — un AppImage único**
 
 ```bash
 pip install -r requirements-build.txt
-# appimagetool desde https://github.com/AppImage/AppImageKit/releases
+# appimagetool desde https://github.com/AppImage/appimagetool/releases
 bash tools/build_appimage.sh
 ```
 
@@ -215,6 +214,63 @@ El resultado es `dist/webpage-text-extractor-x86_64.AppImage`: un solo archivo
 que lleva dentro Python, PyQt6, el icono y las traducciones. Cópialo a
 cualquier carpeta, dale permiso de ejecución (`chmod +x`) y ejecútalo. Crea su
 `.ini` a su lado.
+
+#### Por qué un ZIP y un instalador en lugar de un único `.exe`
+
+La primera compilación de Windows usaba el modo `--onefile` de Nuitka, que
+empaqueta toda la aplicación en un `.exe` que se descomprime solo en `%TEMP%`
+al ejecutarse. Ese archivo fue marcado por 4 de los 65 motores de VirusTotal
+que lo analizaron:
+
+```text
+Blav Pro      W32.Malware.F318630D
+Microsoft     Program:Win32/Wacapec.Cml
+Elastic       Malicious (high confidence)
+Symantec      ML.Attribute.HighConfidence
+```
+
+Son falsos positivos — el programa extrae texto de archivos de texto — pero
+bastan para que un usuario dude antes de ejecutar algo recién descargado.
+
+Las mediciones guardadas en `8vo/pyqt6-packaging-research/` apuntan en la
+dirección contraria, y son el motivo del diseño actual:
+
+| Compilación | Resultado |
+|---|---|
+| Payload Nuitka `--standalone` en un ZIP portable | **0 / 65** |
+| Nuitka `--standalone` (TBO) | **0 / 71** |
+| PyInstaller `onedir` | 3 / 73 |
+| PyInstaller `onefile` | 3 / 73 |
+| Nuitka `--onefile` en un `.exe` único (primera compilación de este proyecto) | 4 / 65 |
+
+Las mediciones se hicieron con el mismo código, los mismos metadatos PE, sin
+firma y con UPX desactivado, de modo que el empaquetador y el formato son las
+únicas variables.
+
+El patrón es coherente: los motores de aprendizaje automático que hay detrás
+de la mayoría de esos veredictos puntúan un binario según lo *habitual* que
+sea su forma entre el software publicado. Una carpeta con DLLs nativas junto a
+un `.exe` nativo es una forma corriente. Un `.exe` autodescomprimible que
+lleva dentro un runtime de Python es una forma rara.
+
+Lo que esta compilación toma de las compilaciones limpias de esa investigación:
+
+- **`--standalone`, nunca `--onefile`.** Lo que se descarga es el ZIP, que
+  nunca se puntúa como ejecutable.
+- **`windows-2025` con MSVC** (`--msvc=latest`), el runner y el compilador
+  que usaron las compilaciones limpias.
+- **Un recurso de versión PE completo** — compañía, producto, descripción,
+  ambas versiones y copyright — para que el diálogo de Propiedades del
+  binario diga qué es.
+- **Sin UPX**, que Nuitka no usa aquí en ningún caso.
+
+**Lo que esto no arregla.** Son falsos positivos, y la respuesta duradera
+sigue siendo un certificado de firma de código: un binario sin firmar siempre
+empieza sin reputación. Las mediciones anteriores son además *n = 1
+aplicación*, con cifras declaradas por el propio proyecto, y los veredictos de
+los antivirus cambian con el tiempo: vuelve a analizarlos antes de confiar en
+ellos. Nada de esto implica empaquetar, ofuscar ni modificar el binario, y no
+debería añadirse.
 
 **Compilar con GitHub Actions (sin herramientas locales)**
 
@@ -224,24 +280,35 @@ pulsa **Run workflow**. Los dos trabajos se ejecutan en paralelo en las
 máquinas de GitHub y, al terminar, los archivos quedan disponibles en
 **Artifacts** de esa ejecución:
 
-| Artefacto | Archivo dentro |
+| Artefacto | Archivos dentro |
 |---|---|
-| `webpage-text-extractor-windows` | `webpage-text-extractor.exe` |
-| `webpage-text-extractor-linux` | `webpage-text-extractor-x86_64.AppImage` |
+| `webpage-text-extractor-windows` | `webpage-text-extractor-portable.zip`, `SHA256SUMS.txt` |
+| `webpage-text-extractor-linux` | `webpage-text-extractor-x86_64.AppImage`, `SHA256SUMS.txt` |
+
+El flujo de trabajo no solo compila: **prueba los artefactos**. El ZIP se
+descomprime en una carpeta limpia y el programa se arranca desde allí para
+comprobar que crea su `.ini` a su lado, y el AppImage se ejecuta de la misma
+manera. Una compilación que produzca un paquete roto falla el trabajo en lugar
+de publicarse.
+
+`SHA256SUMS.txt` se escribe junto a los archivos que describe. VirusTotal
+identifica un archivo por su huella, así que un resultado de análisis sin el
+hash no se puede volver a comprobar más adelante.
 
 El flujo de trabajo también se ejecuta automáticamente al subir una etiqueta
 que empiece por `v` (por ejemplo `git tag v1.0.0 && git push origin v1.0.0`).
-En ese caso además crea una release de GitHub con los dos archivos adjuntos.
+En ese caso además crea una release de GitHub con los archivos adjuntos.
 
 Para publicar una release desde la interfaz web, rellena el campo **tag** al
 ejecutar el flujo de trabajo (p. ej. `v1.0.0`) y déjalo vacío cuando solo
 quieras los artefactos.
 
-Los dos binarios guardan siempre sus preferencias a su lado: el `.ini` se crea
-en la carpeta desde la que los ejecutes, así que copiar el archivo a otra
-carpeta te da un juego de configuraciones independiente. El archivo se escribe
-al arrancar, de modo que sobrevive a un cierre forzado o a un fallo. Para ver
-exactamente qué archivo se está usando, ejecuta el programa con `WTE_DEBUG=1`:
+Las dos compilaciones guardan siempre sus preferencias a su lado: el `.ini`
+se crea en la carpeta desde la que las ejecutes, así que copiar el programa a
+otra carpeta te da un juego de configuraciones independiente. El archivo se
+escribe al arrancar, de modo que sobrevive a un cierre forzado o a un fallo.
+Para ver exactamente qué archivo se está usando, ejecuta el programa con
+`WTE_DEBUG=1`:
 
 ```bash
 WTE_DEBUG=1 ./webpage-text-extractor-x86_64.AppImage
