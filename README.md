@@ -200,11 +200,17 @@ with any available locale, for example `es_ES.UTF-8` for Spanish.
 
 - **Development files tab**: by default the report leaves out the folders and
   files that belong to a repository's tooling rather than to the project:
-  `.git`, `.svn`, `.hg`, `.venv`, `venv`, `env`, `__pycache__`, the Python and
-  JavaScript caches, `node_modules`, `.next`, `dist`, `build`, `.idea`,
-  `.vscode`, `.DS_Store`, `Thumbs.db`, and the usual legal files (`LICENSE`,
-  `COPYING`, `NOTICE`). They are matched **by name**, so a `.git` folder is
-  skipped wherever it appears, and no folder has to be selected by hand.
+  `tests`, `tests_py`, `.git`, `.svn`, `.hg`, `.venv`, `venv`, `env`,
+  `__pycache__`, the Python and JavaScript caches, `node_modules`, `.next`,
+  `dist`, `build`, `.idea`,
+  `.vscode`, `.DS_Store`, `Thumbs.db`, the usual legal files (`LICENSE`,
+  `COPYING`, `NOTICE`) and the Debian packaging file `debian/copyright`.
+  They are matched **by name**, so a `.git` folder is skipped wherever it
+  appears, and no folder has to be selected by hand. An entry containing a
+  slash, such as `debian/copyright`, matches that path relative to the input
+  folder instead, so a different `copyright` file is still extracted. Test
+  folders are excluded too: untick the checkbox when the tests are the spec
+  or you need the AI to see a failing test.
   Skipped entries are noted in the execution log but do not appear in the
   report. The list is editable (names can be added or removed and each entry
   is marked as *Folder* or *File*), **Restore default list** brings the

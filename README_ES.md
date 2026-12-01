@@ -133,11 +133,17 @@ español.
 
 - **Pestaña Archivos de desarrollo**: por defecto el informe deja fuera las
   carpetas y archivos que pertenecen a las herramientas de un repositorio y no
-  al proyecto: `.git`, `.svn`, `.hg`, `.venv`, `venv`, `env`, `__pycache__`, las
-  cachés de Python y JavaScript, `node_modules`, `.next`, `dist`, `build`,
-  `.idea`, `.vscode`, `.DS_Store`, `Thumbs.db` y los archivos legales habituales
-  (`LICENSE`, `COPYING`, `NOTICE`). Se identifican **por nombre**, así que una
-  carpeta `.git` se omite donde aparezca y no hay que seleccionar nada a mano.
+  al proyecto: `tests`, `tests_py`, `.git`, `.svn`, `.hg`, `.venv`, `venv`,
+  `env`, `__pycache__`, las cachés de Python y JavaScript, `node_modules`,
+  `.next`, `dist`, `build`,
+  `.idea`, `.vscode`, `.DS_Store`, `Thumbs.db`, los archivos legales habituales
+  (`LICENSE`, `COPYING`, `NOTICE`) y el archivo de empaquetado de Debian
+  `debian/copyright`. Se identifican **por nombre**, así que una carpeta `.git`
+  se omite donde aparezca y no hay que seleccionar nada a mano. Una entrada con
+  una barra, como `debian/copyright`, se compara con esa ruta relativa a la
+  carpeta de entrada: otro archivo llamado `copyright` sí se extrae. Las
+  carpetas de tests también se omiten: desmarca la casilla cuando los tests
+  sean la especificación o necesites que la IA vea un test que falla.
   Las entradas omitidas se anotan en el registro de ejecución pero no aparecen
   en el informe. La lista es editable (se pueden añadir o quitar nombres y cada
   entrada se marca como *Carpeta* o *Archivo*), **Restaurar lista predeterminada**

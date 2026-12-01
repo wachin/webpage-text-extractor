@@ -345,6 +345,165 @@ def test_development_matching_needs_the_exact_name() -> None:
     assert is_dev("main.py", False) is False
 
 
+def test_debian_copyright_is_a_default_development_entry() -> None:
+    """Packaging metadata from Debian repos must be skipped out of the box."""
+    assert ("debian/copyright", "file") in (
+        extract_text_gui.DEFAULT_DEVELOPMENT_NAMES
+    )
+
+
+def test_development_path_entries_match_only_that_relative_path() -> None:
+    """A path entry is narrower than a bare file name."""
+    is_dev = extract_text_gui.is_development_entry
+
+    assert is_dev("debian/copyright", False) is True
+    assert is_dev("Debian/COPYRIGHT", False) is True  # case-insensitive
+    assert is_dev("pkg/debian/copyright", False) is True  # nested folder
+    assert is_dev("copyright", False) is False
+    assert is_dev("docs/copyright", False) is False
+    assert is_dev("debian/changelog", False) is False
+    assert is_dev("debian/copyright", True) is False  # kind is respected
+
+
+def test_test_folders_are_the_first_development_defaults() -> None:
+    """Test suites are the first entries shown in the tab."""
+    assert extract_text_gui.DEFAULT_DEVELOPMENT_NAMES[:2] == (
+        ("tests", "dir"),
+        ("tests_py", "dir"),
+    )
+    is_dev = extract_text_gui.is_development_entry
+    assert is_dev("tests", True) is True
+    assert is_dev("tests_py", True) is True
+
+
+def test_new_defaults_go_to_top_of_saved_development_list(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """A saved list keeps its order, but new defaults appear first."""
+    from PyQt6.QtCore import QSettings
+    from PyQt6.QtWidgets import QApplication
+
+    settings_file = tmp_path / extract_text_gui.SETTINGS_FILE_NAME
+    settings = QSettings(str(settings_file), QSettings.Format.IniFormat)
+    settings.setValue("development/configured", True)
+    settings.setValue("development/names", ["custom"])
+    settings.setValue("development/kinds", ["dir"])
+    settings.sync()
+    monkeypatch.setattr(
+        extract_text_gui,
+        "settings_path",
+        lambda directory=None: settings_file,
+    )
+
+    app = QApplication.instance() or QApplication([])
+    window = extract_text_gui.MainWindow()
+    try:
+        tokens = [
+            window.dev_table.item(row, 0).text()
+            for row in range(window.dev_table.rowCount())
+        ]
+        assert tokens[:2] == ["tests", "tests_py"]
+        assert "custom" in tokens
+    finally:
+        window.close()
+    assert app is not None
+
+
+def test_development_note_and_labels_can_be_copied(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """No text in the GUI should be trapped inside a non-selectable label."""
+    from PyQt6.QtCore import QCoreApplication, Qt
+    from PyQt6.QtWidgets import QApplication, QLabel
+
+    monkeypatch.setattr(
+        extract_text_gui,
+        "settings_path",
+        lambda directory=None: tmp_path / extract_text_gui.SETTINGS_FILE_NAME,
+    )
+    app = QApplication.instance() or QApplication([])
+    window = extract_text_gui.MainWindow()
+    try:
+        labels = [
+            label
+            for label in window.findChildren(QLabel)
+            if label.text() and label.pixmap().isNull()
+        ]
+        assert labels
+        assert all(
+            label.textInteractionFlags()
+            & Qt.TextInteractionFlag.TextSelectableByMouse
+            for label in labels
+        )
+        note_source = (
+            "Tests are excluded by default. Uncheck the option above "
+            "only when you want the AI to see expected behaviour, a "
+            "failing test, or the project's test conventions."
+        )
+        note_text = QCoreApplication.translate("MainWindow", note_source)
+        assert any(note_text in label.text() for label in labels)
+    finally:
+        window.close()
+
+    about = extract_text_gui.AboutWidget()
+    about_labels = [
+        label for label in about.findChildren(QLabel) if label.text()
+    ]
+    assert about_labels
+    assert all(
+        label.textInteractionFlags()
+        & Qt.TextInteractionFlag.TextSelectableByMouse
+        for label in about_labels
+    )
+
+    setup = extract_text_gui.QuickSetupDialog(str(tmp_path))
+    setup_labels = [
+        label for label in setup.findChildren(QLabel) if label.text()
+    ]
+    assert setup_labels
+    assert all(
+        label.textInteractionFlags()
+        & Qt.TextInteractionFlag.TextSelectableByMouse
+        for label in setup_labels
+    )
+    assert app is not None
+
+
+def test_rule_tables_copy_selected_cells_with_ctrl_c(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """The two rule tables must not trap their text either."""
+    from PyQt6.QtCore import QEvent, Qt
+    from PyQt6.QtGui import QKeyEvent
+    from PyQt6.QtWidgets import QApplication
+
+    monkeypatch.setattr(
+        extract_text_gui,
+        "settings_path",
+        lambda directory=None: tmp_path / extract_text_gui.SETTINGS_FILE_NAME,
+    )
+    app = QApplication.instance() or QApplication([])
+    window = extract_text_gui.MainWindow()
+    def copy_first_row(table) -> str:
+        table.selectRow(0)
+        app.clipboard().clear()
+        table.keyPressEvent(
+            QKeyEvent(
+                QEvent.Type.KeyPress,
+                Qt.Key.Key_C,
+                Qt.KeyboardModifier.ControlModifier,
+            )
+        )
+        return app.clipboard().text()
+
+    try:
+        assert copy_first_row(window.dev_table).startswith("tests")
+        assert copy_first_row(window.filter_table)
+    finally:
+        window.close()
+    assert app is not None
+
+
 def test_development_entries_are_enabled_by_default(tmp_path: Path, monkeypatch) -> None:
     """The "Development files" tab starts checked."""
     from PyQt6.QtWidgets import QApplication
@@ -359,6 +518,12 @@ def test_development_entries_are_enabled_by_default(tmp_path: Path, monkeypatch)
     try:
         assert window.skip_development_check.isChecked() is True
         assert window.dev_table.rowCount() > 0
+        tokens = [
+            window.dev_table.item(row, 0).text()
+            for row in range(window.dev_table.rowCount())
+        ]
+        assert tokens[:2] == ["tests", "tests_py"]
+        assert "debian/copyright" in tokens
     finally:
         window.close()
     assert app is not None
@@ -373,6 +538,14 @@ def test_worker_skips_development_folders_and_files(tmp_path: Path) -> None:
     input_dir.mkdir()
     (input_dir / "main.py").write_text("print(1)", encoding="utf-8")
     (input_dir / "LICENSE").write_text("MIT License text", encoding="utf-8")
+    packaging = input_dir / "debian"
+    packaging.mkdir()
+    (packaging / "copyright").write_text(
+        "Debian packaging metadata", encoding="utf-8"
+    )
+    docs = input_dir / "docs"
+    docs.mkdir()
+    (docs / "copyright").write_text("Project copyright text", encoding="utf-8")
     for folder, name in (
         (".git", "config"),
         (".venv", "site.py"),
@@ -401,6 +574,8 @@ def test_worker_skips_development_folders_and_files(tmp_path: Path) -> None:
     assert "print(1)" in report
     assert "secret content" not in report
     assert "LICENSE" not in report
+    assert "Debian packaging metadata" not in report
+    assert "Project copyright text" in report
     assert any("[skipped, development folder]" in line for line in logs)
     assert any("[skipped, development file]" in line for line in logs)
     assert app is not None

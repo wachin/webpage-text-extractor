@@ -193,8 +193,14 @@ DEFAULT_EXTENSION_RULES = (
 #
 # `LICENSE` deserves a note: it is a legal text of tens of kilobytes that is
 # identical across repositories, so it is listed but not extracted. The same
-# goes for `COPYING` and `NOTICE`, its two usual equivalents.
+# goes for `COPYING` and `NOTICE`, its two usual equivalents. Entries may also
+# be relative paths such as `debian/copyright`: that file is Debian packaging
+# metadata, not part of the project's own source.
 DEFAULT_DEVELOPMENT_NAMES = (
+    # Test suites: usually noise in a report meant for an AI chat. Uncheck
+    # "Skip development files and folders" when the tests are the spec.
+    ("tests", "dir"),
+    ("tests_py", "dir"),
     # Version control
     (".git", "dir"),
     (".svn", "dir"),
@@ -229,6 +235,8 @@ DEFAULT_DEVELOPMENT_NAMES = (
     ("COPYING.txt", "file"),
     ("NOTICE", "file"),
     ("NOTICE.txt", "file"),
+    # Debian packaging metadata
+    ("debian/copyright", "file"),
 )
 
 
@@ -730,23 +738,36 @@ def is_development_entry(
     "Development files" tab. When it is omitted,
     `DEFAULT_DEVELOPMENT_NAMES` is used.
 
-    Matching is by base name and case-insensitive, so a `.git` folder is
-    recognised wherever it appears in the tree. The kind is taken into
-    account: `dist` and `build` are dropped only as folders, so a file
-    called `build` is still read.
+    `name` may be a bare name or a path relative to the input folder.
+    Matching is case-insensitive: a bare token such as `.git` matches that
+    base name wherever it appears in the tree, while a token containing a
+    slash, such as `debian/copyright`, matches that relative path (also when
+    the folder is nested). The kind is taken into account: `dist` and `build`
+    are dropped only as folders, so a file called `build` is still read.
     """
     if names is None:
         names = DEFAULT_DEVELOPMENT_NAMES
-    lowered = name.lower()
+
+    def normalize_token(value: str) -> str:
+        result = str(value).strip().lower().replace("\\", "/")
+        while result.startswith("./"):
+            result = result[2:]
+        return result.strip("/")
+
+    relative = normalize_token(name)
+    base_name = relative.rsplit("/", 1)[-1]
     for token, kind in names:
-        token = str(token).strip().lower()
+        token = normalize_token(token)
         if not token:
             continue
         if kind == "dir" and not is_directory:
             continue
         if kind == "file" and is_directory:
             continue
-        if lowered == token:
+        if "/" in token:
+            if relative == token or relative.endswith("/" + token):
+                return True
+        elif base_name == token:
             return True
     return False
 
@@ -841,6 +862,59 @@ def build_palette(dark: bool) -> QPalette:
 # About / developer information
 # ---------------------------------------------------------------------------
 
+def enable_text_selection(widget: QWidget) -> None:
+    """Make the text in every QLabel selectable and copyable.
+
+    QLabel ignores mouse drags by default, so none of the explanatory text
+    in the tabs can be copied. Rich-text labels with external links keep
+    those links clickable by using the browser interaction flags.
+    """
+    for label in widget.findChildren(QLabel):
+        if label.pixmap() is not None and not label.text():
+            continue  # icon-only label
+        if (
+            label.textFormat() == Qt.TextFormat.RichText
+            and label.openExternalLinks()
+        ):
+            label.setTextInteractionFlags(
+                Qt.TextInteractionFlag.TextBrowserInteraction
+            )
+        else:
+            label.setTextInteractionFlags(
+                Qt.TextInteractionFlag.TextSelectableByMouse
+                | Qt.TextInteractionFlag.TextSelectableByKeyboard
+            )
+            label.setCursor(Qt.CursorShape.IBeamCursor)
+
+
+class CopyableTableWidget(QTableWidget):
+    """A table whose selected cells can be copied with Ctrl+C."""
+
+    def keyPressEvent(self, event) -> None:
+        if event.matches(QKeySequence.StandardKey.Copy):
+            self._copy_selection()
+            return
+        super().keyPressEvent(event)
+
+    def _copy_selection(self) -> None:
+        indexes = self.selectedIndexes()
+        if not indexes:
+            return
+        cells: dict = {}
+        for index in indexes:
+            item = self.item(index.row(), index.column())
+            cells.setdefault(index.row(), {})[index.column()] = (
+                item.text() if item else ""
+            )
+        first = min(column for row in cells.values() for column in row)
+        last = max(column for row in cells.values() for column in row)
+        lines = [
+            "\t".join(cells[row].get(column, "") for column in range(first, last + 1))
+            for row in sorted(cells)
+        ]
+        QApplication.clipboard().setText("\n".join(lines))
+
+
 class AboutWidget(QWidget):
     """Developer information: program icon on the left, text on the right.
 
@@ -877,6 +951,7 @@ class AboutWidget(QWidget):
         info.setContentsMargins(0, 8, 0, 0)
         info.setText(self._build_html())
         layout.addWidget(info, 1, Qt.AlignmentFlag.AlignTop)
+        enable_text_selection(self)
 
     def _build_html(self) -> str:
         link = "#2f6fed"
@@ -972,6 +1047,7 @@ class QuickSetupDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
 
+        enable_text_selection(self)
         self.resize(520, 260)
 
     def selected_input_folder(self) -> str:
@@ -1058,8 +1134,14 @@ class ExtractionWorker(QThread):
         """True when `path` is a development entry and skipping is enabled."""
         if not self.skip_development:
             return False
+        # Pass the relative path so entries such as `debian/copyright` can
+        # be matched by path, while bare names keep matching by base name.
+        try:
+            relative = os.path.relpath(path, self.input_dir)
+        except ValueError:
+            relative = path
         return is_development_entry(
-            os.path.basename(path), is_directory, self.development_names
+            relative, is_directory, self.development_names
         )
 
     @staticmethod
@@ -1424,6 +1506,7 @@ class MainWindow(QMainWindow):
         self._build_ui()
         self._build_menus()
         self._restore_settings()
+        enable_text_selection(self)
         # Create the file now: the portable .ini must exist from the very
         # first run, even if the process is killed without closing.
         self.remember_launch_dir()
@@ -1659,7 +1742,7 @@ class MainWindow(QMainWindow):
         filter_examples.setWordWrap(True)
         filter_layout.addWidget(filter_examples)
 
-        self.filter_table = QTableWidget(0, 2)
+        self.filter_table = CopyableTableWidget(0, 2)
         self.filter_table.setHorizontalHeaderLabels(
             [self.tr("Extension or file"), self.tr("Action")]
         )
@@ -1975,7 +2058,17 @@ class MainWindow(QMainWindow):
         hint.setWordWrap(True)
         group_layout.addWidget(hint)
 
-        self.dev_table = QTableWidget(0, 2)
+        test_note = QLabel(
+            self.tr(
+                "Tests are excluded by default. Uncheck the option above "
+                "only when you want the AI to see expected behaviour, a "
+                "failing test, or the project's test conventions."
+            )
+        )
+        test_note.setWordWrap(True)
+        group_layout.addWidget(test_note)
+
+        self.dev_table = CopyableTableWidget(0, 2)
         self.dev_table.setHorizontalHeaderLabels(
             [self.tr("Name"), self.tr("Kind")]
         )
@@ -2044,16 +2137,22 @@ class MainWindow(QMainWindow):
 
     # -- development filter helpers ----------------------------------------
 
-    def _add_development_row(self, token: str, kind: str) -> int:
-        """Append one development row and return its index."""
-        row = self.dev_table.rowCount()
+    def _add_development_row(
+        self, token: str, kind: str, row: Optional[int] = None
+    ) -> int:
+        """Insert one development row and return its index.
+
+        Without `row` the entry goes to the end of the table.
+        """
+        if row is None:
+            row = self.dev_table.rowCount()
         self.dev_table.insertRow(row)
 
         item = QTableWidgetItem(token)
         item.setToolTip(
             self.tr(
                 "Folder or file name, matched where it appears in the tree "
-                "(.git, .venv, LICENSE)"
+                "(.git, .venv, LICENSE, debian/copyright)"
             )
         )
         self.dev_table.setItem(row, 0, item)
@@ -2069,17 +2168,31 @@ class MainWindow(QMainWindow):
         self.dev_table.setCellWidget(row, 1, button)
         return row
 
-    def _add_development_rules(self, rules: list) -> None:
-        """Add the development names that are not already listed."""
+    def _add_development_rules(
+        self, rules: list, prepend: bool = False
+    ) -> None:
+        """Add the development names that are not already listed.
+
+        `prepend` is used when a new default arrives in a later version:
+        saved entries keep their order, but new defaults such as `tests`
+        appear at the top of the table.
+        """
         existing = {
             (token.lower(), kind) for token, kind in self._collect_development_names()
         }
+        new_rows = []
         for token, kind in rules:
             key = (str(token).strip().lower(), kind)
             if not key[0] or key in existing:
                 continue
-            self._add_development_row(token, kind)
+            new_rows.append((token, kind))
             existing.add(key)
+        if prepend:
+            for token, kind in reversed(new_rows):
+                self._add_development_row(token, kind, 0)
+        else:
+            for token, kind in new_rows:
+                self._add_development_row(token, kind)
 
     def _add_empty_development_rule(self) -> None:
         row = self._add_development_row("", "dir")
@@ -2646,9 +2759,11 @@ class MainWindow(QMainWindow):
                     )
                     if str(token).strip():
                         self._add_development_row(token, kind)
-                # The same as with the extension rules: entries added in a
-                # later version are appended, the user's own list is kept.
-                self._add_development_rules(DEFAULT_DEVELOPMENT_NAMES)
+                # Entries added in a later version go to the top; the user's
+                # own list is kept in the order they saved it.
+                self._add_development_rules(
+                    DEFAULT_DEVELOPMENT_NAMES, prepend=True
+                )
                 self.skip_development_check.setChecked(
                     self.settings.value("development/enabled", True, type=bool)
                 )
