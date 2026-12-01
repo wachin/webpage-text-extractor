@@ -31,3 +31,6 @@ dist/
 *.onefile-build/
 _warmup/
 _warmup.py
+
+# Personal
+8vo/
