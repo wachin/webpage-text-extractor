@@ -35,8 +35,8 @@ TRANSLATIONS: dict = {}
 # ---------------------------------------------------------------------------
 
 TRANSLATIONS["es_ES"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "Extrae el contenido de todos los archivos de texto de una carpeta — por ejemplo una página web guardada con Ctrl + S en Chrome — y lo concatena en un único informe .txt listo para enviar a un agente de IA.",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "Convierte un repositorio de GitHub —o una página web guardada con Ctrl + S en Chrome— en un único informe .txt limpio para un agente de IA. Recorre la carpeta de forma recursiva, extrae los archivos de texto, lista los binarios solo por su nombre y permite excluir carpetas o filtrar por extensión, nombre exacto de archivo y archivos de desarrollo.",
     "Copyright:": "Derechos de autor:",
     "Email:": "Correo electrónico:",
     "License:": "Licencia:",
@@ -139,8 +139,8 @@ TRANSLATIONS["es_ES"] = {
 }
 
 TRANSLATIONS["de_DE"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "Extrahiert den Inhalt aller Textdateien in einem Ordner — zum Beispiel eine mit Ctrl + S in Chrome gespeicherte Webseite — und fasst sie zu einem einzigen .txt-Bericht zusammen, der direkt an einen KI-Agenten gesendet werden kann.",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "Verwandelt ein GitHub-Repository — oder eine mit Ctrl + S in Chrome gespeicherte Webseite — in einen einzigen sauberen .txt-Bericht für einen KI-Agenten. Der Ordner wird rekursiv durchsucht, Textdateien werden extrahiert, Binärdateien nur mit ihrem Namen aufgeführt, und Sie können Ordner ausschließen oder nach Endung, exaktem Dateinamen und Entwicklungsdateien filtern.",
     "Copyright:": "Copyright:",
     "Email:": "E-Mail:",
     "License:": "Lizenz:",
@@ -243,8 +243,8 @@ TRANSLATIONS["de_DE"] = {
 }
 
 TRANSLATIONS["fr_FR"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "Extrait le contenu de tous les fichiers texte d'un dossier — par exemple une page web enregistrée avec Ctrl + S dans Chrome — et le concatène dans un seul rapport .txt prêt à envoyer à un agent IA.",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "Transforme un dépôt GitHub — ou une page web enregistrée avec Ctrl + S dans Chrome — en un seul rapport .txt propre pour un agent IA. Il parcourt le dossier de façon récursive, extrait les fichiers texte, liste les fichiers binaires par leur nom uniquement et permet d'exclure des dossiers ou de filtrer par extension, nom de fichier exact et fichiers de développement.",
     "Copyright:": "Copyright :",
     "Email:": "Courriel :",
     "License:": "Licence :",
@@ -347,8 +347,8 @@ TRANSLATIONS["fr_FR"] = {
 }
 
 TRANSLATIONS["fr_CA"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "Extrait le contenu de tous les fichiers texte d'un dossier — par exemple une page web enregistrée avec Ctrl + S dans Chrome — et le concatène dans un seul rapport .txt prêt à envoyer à un agent IA.",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "Transforme un dépôt GitHub — ou une page web enregistrée avec Ctrl + S dans Chrome — en un seul rapport .txt propre pour un agent IA. Il parcourt le dossier de façon récursive, extrait les fichiers texte, liste les fichiers binaires par leur nom seulement et permet d'exclure des dossiers ou de filtrer par extension, nom de fichier exact et fichiers de développement.",
     "Copyright:": "Copyright :",
     "Email:": "Courriel :",
     "License:": "Licence :",
@@ -451,8 +451,8 @@ TRANSLATIONS["fr_CA"] = {
 }
 
 TRANSLATIONS["id_ID"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "Mengekstrak konten setiap file teks dalam sebuah folder — misalnya halaman web yang disimpan dengan Ctrl + S di Chrome — dan menggabungkannya menjadi satu laporan .txt yang siap dikirim ke agen AI.",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "Mengubah repositori GitHub — atau halaman web yang disimpan dengan Ctrl + S di Chrome — menjadi satu laporan .txt yang rapi untuk agen AI. Program menelusuri folder secara rekursif, mengekstrak berkas teks, mencantumkan berkas biner hanya berdasarkan namanya, dan memungkinkan Anda mengecualikan folder atau memfilter berdasarkan ekstensi, nama berkas persis, serta berkas pengembangan.",
     "Copyright:": "Hak Cipta:",
     "Email:": "Email:",
     "License:": "Lisensi:",
@@ -555,8 +555,8 @@ TRANSLATIONS["id_ID"] = {
 }
 
 TRANSLATIONS["ja_JP"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "フォルダ内のすべてのテキストファイルの内容を抽出（例：ChromeでCtrl＋Sで保存したウェブページ）し、AIエージェントに送信可能な1つの.txtレポートに結合します。",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "GitHub リポジトリ、または Chrome で Ctrl + S して保存したウェブページを、AI エージェント向けの 1 つのクリーンな .txt レポートに変換します。フォルダーを再帰的にたどってテキストファイルを抽出し、バイナリファイルは名前だけを列挙します。フォルダーの除外や、拡張子・正確なファイル名・開発用ファイルによるフィルタリングもできます。",
     "Copyright:": "著作権:",
     "Email:": "メール:",
     "License:": "ライセンス:",
@@ -659,8 +659,8 @@ TRANSLATIONS["ja_JP"] = {
 }
 
 TRANSLATIONS["ko"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "폴더 내 모든 텍스트 파일의 내용을 추출(예: Chrome에서 Ctrl+S로 저장한 웹 페이지)하여 AI 에이전트에 보낼 단일 .txt 보고서로 결합합니다.",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "GitHub 저장소 또는 Chrome에서 Ctrl+S로 저장한 웹 페이지를 AI 에이전트용 깔끔한 .txt 보고서 하나로 변환합니다. 폴더를 재귀적으로 순회하며 텍스트 파일을 추출하고, 바이너리 파일은 이름만 나열합니다. 폴더를 제외하거나 확장자, 정확한 파일 이름, 개발 파일로 필터링할 수 있습니다.",
     "Copyright:": "저작권:",
     "Email:": "이메일:",
     "License:": "라이선스:",
@@ -763,8 +763,8 @@ TRANSLATIONS["ko"] = {
 }
 
 TRANSLATIONS["pt_BR"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "Extrai o conteúdo de todos os arquivos de texto em uma pasta — por exemplo, uma página da web salva com Ctrl + S no Chrome — e concatena em um único relatório .txt pronto para enviar a um agente de IA.",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "Transforma um repositório do GitHub — ou uma página da web salva com Ctrl + S no Chrome — em um único relatório .txt limpo para um agente de IA. Ele percorre a pasta recursivamente, extrai arquivos de texto, lista binários apenas pelo nome e permite excluir pastas ou filtrar por extensão, nome exato do arquivo e arquivos de desenvolvimento.",
     "Copyright:": "Direitos autorais:",
     "Email:": "E-mail:",
     "License:": "Licença:",
@@ -867,8 +867,8 @@ TRANSLATIONS["pt_BR"] = {
 }
 
 TRANSLATIONS["pt_PT"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "Extrai o conteúdo de todos os ficheiros de texto numa pasta — por exemplo, uma página da Web guardada com Ctrl + S no Chrome — e concatena num único relatório .txt pronto para enviar a um agente de IA.",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "Transforma um repositório do GitHub — ou uma página da Web guardada com Ctrl + S no Chrome — num único relatório .txt limpo para um agente de IA. Percorre a pasta de forma recursiva, extrai ficheiros de texto, lista os binários apenas pelo nome e permite excluir pastas ou filtrar por extensão, nome exato do ficheiro e ficheiros de desenvolvimento.",
     "Copyright:": "Direitos de autor:",
     "Email:": "E-mail:",
     "License:": "Licença:",
@@ -971,8 +971,8 @@ TRANSLATIONS["pt_PT"] = {
 }
 
 TRANSLATIONS["th_TH"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "สกัดเนื้อหาของไฟล์ข้อความทั้งหมดในโฟลเดอร์ — ตัวอย่างเช่น หน้าเว็บที่บันทึกด้วย Ctrl + S ใน Chrome — และรวมเป็นรายงาน .txt ไฟล์เดียวพร้อมส่งให้เอเจนต์ AI",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "เปลี่ยนที่เก็บโค้ด GitHub หรือหน้าเว็บที่บันทึกด้วย Ctrl + S ใน Chrome ให้เป็นรายงาน .txt ที่สะอาดเพียงไฟล์เดียวสำหรับเอเจนต์ AI โปรแกรมจะเดินผ่านโฟลเดอร์แบบซ้ำซ้อน สกัดไฟล์ข้อความ แสดงไฟล์ไบนารีเฉพาะชื่อ และให้คุณยกเว้นโฟลเดอร์หรือกรองตามนามสกุล ชื่อไฟล์ที่ตรงกันทุกประการ และไฟล์สำหรับการพัฒนา",
     "Copyright:": "ลิขสิทธิ์:",
     "Email:": "อีเมล:",
     "License:": "ใบอนุญาต:",
@@ -1075,8 +1075,8 @@ TRANSLATIONS["th_TH"] = {
 }
 
 TRANSLATIONS["tr_TR"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "Bir klasördeki tüm metin dosyasının içeriğini çıkar (örneğin Chrome'da Ctrl + S ile kaydedilen bir web sayfası) ve bir yapay zeka aracına gönderilmeye hazır tek bir .txt raporunda birleştirir.",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "Bir GitHub deposunu — veya Chrome'da Ctrl + S ile kaydedilmiş bir web sayfasını — bir AI aracısı için tek ve temiz bir .txt raporuna dönüştürür. Klasörü yinelemeli olarak dolaşır, metin dosyalarını çıkarır, ikili dosyaları yalnızca adlarıyla listeler ve klasörleri dışlamanıza veya uzantıya, tam dosya adına ve geliştirme dosyalarına göre filtrelemenize olanak tanır.",
     "Copyright:": "Telif Hakkı:",
     "Email:": "E-posta:",
     "License:": "Lisans:",
@@ -1179,8 +1179,8 @@ TRANSLATIONS["tr_TR"] = {
 }
 
 TRANSLATIONS["ru_RU"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "Извлекает содержимое каждого текстового файла в папке — например, веб-страницу, сохранённую через Ctrl + S в Chrome — и объединяет в один отчет .txt, готовый к отправке агенту ИИ.",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "Превращает репозиторий GitHub — или веб-страницу, сохранённую через Ctrl + S в Chrome — в один чистый отчёт .txt для агента ИИ. Программа рекурсивно обходит папку, извлекает текстовые файлы, перечисляет бинарные файлы только по именам и позволяет исключать папки или фильтровать по расширению, точному имени файла и файлам разработки.",
     "Copyright:": "Авторские права:",
     "Email:": "Электронная почта:",
     "License:": "Лицензия:",
@@ -1283,8 +1283,8 @@ TRANSLATIONS["ru_RU"] = {
 }
 
 TRANSLATIONS["zh_CN"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "提取文件夹中每个文本文件的内容（例如用 Ctrl + S 在 Chrome 中保存的网页），并将其合并为一个可发送给 AI 代理的 .txt 报告。",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "将 GitHub 仓库（或用 Ctrl + S 在 Chrome 中保存的网页）转换为一个干净的 .txt 报告，供 AI 代理使用。它会递归遍历文件夹、提取文本文件、仅按名称列出二进制文件，并允许排除文件夹或按扩展名、精确文件名和开发文件进行过滤。",
     "Copyright:": "版权:",
     "Email:": "电子邮件:",
     "License:": "许可证:",
@@ -1387,8 +1387,8 @@ TRANSLATIONS["zh_CN"] = {
 }
 
 TRANSLATIONS["zh_TW"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "提取資料夾中每個文字檔案的內容（例如在 Chrome 中用 Ctrl + S 儲存的網頁），並將其合併為一個可傳送給 AI 代理的 .txt 報告。",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "將 GitHub 存放庫（或在 Chrome 中用 Ctrl + S 儲存的網頁）轉換為一個乾淨的 .txt 報告，供 AI 代理使用。它會遞迴遍歷資料夾、擷取文字檔案、僅以名稱列出二進位檔案，並允許排除資料夾或依副檔名、精確檔案名稱與開發檔案進行篩選。",
     "Copyright:": "版權:",
     "Email:": "電子郵件:",
     "License:": "授權:",
@@ -1491,8 +1491,8 @@ TRANSLATIONS["zh_TW"] = {
 }
 
 TRANSLATIONS["zh_HK"] = {
-    "Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.":
-        "提取資料夾中每個文字檔案的內容（例如在 Chrome 中用 Ctrl + S 儲存的網頁），並將其合併為一個可傳送給 AI 代理的 .txt 報告。",
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.":
+        "將 GitHub 儲存庫（或在 Chrome 中用 Ctrl + S 儲存的網頁）轉換為一個乾淨的 .txt 報告，供 AI 代理使用。它會遞迴遍歷資料夾、擷取文字檔案、僅以名稱列出二進位檔案，並允許排除資料夾或依副檔名、精確檔案名稱與開發檔案進行篩選。",
     "Copyright:": "版權:",
     "Email:": "電郵:",
     "License:": "授權:",

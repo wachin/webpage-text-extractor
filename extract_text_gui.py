@@ -885,10 +885,12 @@ class AboutWidget(QWidget):
             f"<h2>{APP_NAME} <span style='color:#8b929c;'>{APP_VERSION}</span></h2>"
             "<p>"
             + self.tr(
-                "Extracts the content of every text file in a folder — for "
-                "example a web page saved with Ctrl + S in Chrome — and "
-                "concatenates it into a single .txt report ready to send to "
-                "an AI agent."
+                "Turns a GitHub repository — or a web page saved with "
+                "Ctrl + S in Chrome — into a single clean .txt report for "
+                "an AI agent. It walks the folder recursively, extracts "
+                "text files, lists binaries by name only, and lets you "
+                "exclude folders or filter by extension, exact file name "
+                "and development files."
             )
             + "</p>"
             "<table cellpadding='4'>"

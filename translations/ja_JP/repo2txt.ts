@@ -4,612 +4,612 @@
     <name>AboutWidget</name>
     <message>
         <location filename="..\extract_text_gui.py" line="887" />
-        <source>Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.</source>
-        <translation>フォルダ内のすべてのテキストファイルの内容を抽出（例：ChromeでCtrl＋Sで保存したウェブページ）し、AIエージェントに送信可能な1つの.txtレポートに結合します。</translation>
+        <source>Turns a GitHub repository — or a web page saved with Ctrl + S in Chrome — into a single clean .txt report for an AI agent. It walks the folder recursively, extracts text files, lists binaries by name only, and lets you exclude folders or filter by extension, exact file name and development files.</source>
+        <translation>GitHub リポジトリ、または Chrome で Ctrl + S して保存したウェブページを、AI エージェント向けの 1 つのクリーンな .txt レポートに変換します。フォルダーを再帰的にたどってテキストファイルを抽出し、バイナリファイルは名前だけを列挙します。フォルダーの除外や、拡張子・正確なファイル名・開発用ファイルによるフィルタリングもできます。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="895" />
+        <location filename="..\extract_text_gui.py" line="897" />
         <source>Copyright:</source>
         <translation>著作権:</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="897" />
+        <location filename="..\extract_text_gui.py" line="899" />
         <source>Email:</source>
         <translation>メール:</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="900" />
+        <location filename="..\extract_text_gui.py" line="902" />
         <source>License:</source>
         <translation>ライセンス:</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="902" />
+        <location filename="..\extract_text_gui.py" line="904" />
         <source>Website:</source>
         <translation>ウェブサイト:</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="905" />
+        <location filename="..\extract_text_gui.py" line="907" />
         <source>Technologies used:</source>
         <translation>使用技術:</translation>
     </message>
 </context><context>
     <name>ExtractionWorker</name>
     <message>
-        <location filename="..\extract_text_gui.py" line="1131" />
+        <location filename="..\extract_text_gui.py" line="1133" />
         <source>[cannot read this folder]</source>
         <translation>[このフォルダを読み取れません]</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1155" />
+        <location filename="..\extract_text_gui.py" line="1157" />
         <source>… (listing truncated)</source>
         <translation>…（リスト省略）</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1166" />
+        <location filename="..\extract_text_gui.py" line="1168" />
         <source>Extraction failed: {error}</source>
         <translation>抽出に失敗しました: {error}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1173" />
+        <location filename="..\extract_text_gui.py" line="1175" />
         <source>The input folder does not exist: {path}</source>
         <translation>入力フォルダが存在しません: {path}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1221" />
+        <location filename="..\extract_text_gui.py" line="1223" />
         <source>[tree folder — contents not extracted] {path}</source>
         <translation>[ツリーフォルダ — 内容は抽出されません] {path}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1227" />
+        <location filename="..\extract_text_gui.py" line="1229" />
         <source>[excluded directory] {path}</source>
         <translation>[除外ディレクトリ] {path}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1234" />
+        <location filename="..\extract_text_gui.py" line="1236" />
         <source>[skipped, development folder] {path}</source>
         <translation>[スキップ: 開発用フォルダー] {path}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1253" />
+        <location filename="..\extract_text_gui.py" line="1255" />
         <source>[excluded] {path}</source>
         <translation>[除外済み] {path}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1258" />
+        <location filename="..\extract_text_gui.py" line="1260" />
         <source>[skipped, development file] {path}</source>
         <translation>[スキップ: 開発用ファイル] {path}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1267" />
+        <location filename="..\extract_text_gui.py" line="1269" />
         <source>[ignored by extension filter] {path}</source>
         <translation>[拡張子フィルターにより無視] {path}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1275" />
+        <location filename="..\extract_text_gui.py" line="1277" />
         <source>[mentioned only] {path}</source>
         <translation>[パスのみ記載] {path}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1288" />
+        <location filename="..\extract_text_gui.py" line="1290" />
         <source>[text] {path}</source>
         <translation>[テキスト] {path}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1297" />
+        <location filename="..\extract_text_gui.py" line="1299" />
         <source>[error] {path}: {error}</source>
         <translation>[エラー] {path}: {error}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1305" />
+        <location filename="..\extract_text_gui.py" line="1307" />
         <source>[skipped, not text] {path}</source>
         <translation>[スキップ, テキストではありません] {path}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1317" />
+        <location filename="..\extract_text_gui.py" line="1319" />
         <source>Extraction cancelled. The partial report was kept at {path}</source>
         <translation>抽出がキャンセルされました。部分レポートは {path} に保存されました。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1326" />
+        <location filename="..\extract_text_gui.py" line="1328" />
         <source>Extraction completed: {text} text files, {binary} non-text/skipped, {excluded} excluded. Report saved to {path}</source>
         <translation>抽出が完了: {text} テキストファイル, {binary} テキスト以外/スキップ, {excluded} 除外. レポートを {path} に保存しました。</translation>
     </message>
 </context><context>
     <name>MainWindow</name>
     <message>
-        <location filename="..\extract_text_gui.py" line="1431" />
+        <location filename="..\extract_text_gui.py" line="1433" />
         <source>Extraction</source>
         <translation>抽出</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1432" />
+        <location filename="..\extract_text_gui.py" line="1434" />
         <source>Exclusions</source>
         <translation>除外</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1434" />
+        <location filename="..\extract_text_gui.py" line="1436" />
         <source>Extension filter</source>
         <translation>拡張子フィルター</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1437" />
+        <location filename="..\extract_text_gui.py" line="1439" />
         <source>Development files</source>
         <translation>開発用ファイル</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1440" />
+        <location filename="..\extract_text_gui.py" line="1442" />
         <source>Ready</source>
         <translation>準備完了</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1446" />
+        <location filename="..\extract_text_gui.py" line="1448" />
         <source>Source and destination</source>
         <translation>コピー元とコピー先</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1455" />
+        <location filename="..\extract_text_gui.py" line="1457" />
         <source>Folder to analyze</source>
         <translation>解析対象フォルダ</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1456" />
+        <location filename="..\extract_text_gui.py" line="1458" />
         <source>&amp;Input folder:</source>
         <translation>&amp;入力フォルダ:</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1737" />
-        <location filename="..\extract_text_gui.py" line="1515" />
-        <location filename="..\extract_text_gui.py" line="1483" />
-        <location filename="..\extract_text_gui.py" line="1470" />
-        <location filename="..\extract_text_gui.py" line="1458" />
+        <location filename="..\extract_text_gui.py" line="1739" />
+        <location filename="..\extract_text_gui.py" line="1517" />
+        <location filename="..\extract_text_gui.py" line="1485" />
+        <location filename="..\extract_text_gui.py" line="1472" />
+        <location filename="..\extract_text_gui.py" line="1460" />
         <source>Browse…</source>
         <translation>参照…</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1467" />
+        <location filename="..\extract_text_gui.py" line="1469" />
         <source>Folder for the report</source>
         <translation>レポート保存フォルダ</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1468" />
+        <location filename="..\extract_text_gui.py" line="1470" />
         <source>&amp;Output folder:</source>
         <translation>&amp;出力フォルダ:</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1479" />
+        <location filename="..\extract_text_gui.py" line="1481" />
         <source>Report file name, e.g. page_src.txt</source>
         <translation>出力ファイル名, 例. page_src.txt</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1481" />
+        <location filename="..\extract_text_gui.py" line="1483" />
         <source>Output &amp;file:</source>
         <translation>出力&amp;ファイル:</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1493" />
+        <location filename="..\extract_text_gui.py" line="1495" />
         <source>Source and destination tree</source>
         <translation>コピー元とコピー先のツリー</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1496" />
+        <location filename="..\extract_text_gui.py" line="1498" />
         <source>The contents of these folders are written at the beginning of the output file, like the tree command (names only), and the files inside them are not extracted.</source>
         <translation>これらのフォルダの内容は出力ファイルの先頭に書き込まれます（treeコマンド、名前のみ）、フォルダ内のファイルは抽出されません。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1510" />
+        <location filename="..\extract_text_gui.py" line="1512" />
         <source>Input folder {n}:</source>
         <translation>入力フォルダ {n}:</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1513" />
+        <location filename="..\extract_text_gui.py" line="1515" />
         <source>Folder to list</source>
         <translation>リスト対象フォルダ</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1529" />
+        <location filename="..\extract_text_gui.py" line="1531" />
         <source>Extract text</source>
         <translation>テキストを抽出</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1531" />
+        <location filename="..\extract_text_gui.py" line="1533" />
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1544" />
+        <location filename="..\extract_text_gui.py" line="1546" />
         <source>Log:</source>
         <translation>ログ:</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1546" />
+        <location filename="..\extract_text_gui.py" line="1548" />
         <source>Clear log</source>
         <translation>ログをクリア</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1554" />
+        <location filename="..\extract_text_gui.py" line="1556" />
         <source>The execution log will be shown here.</source>
         <translation>実行ログはここに表示されます。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1574" />
+        <location filename="..\extract_text_gui.py" line="1576" />
         <source>Decide what happens to files by extension or by exact file name. These rules apply to the whole input folder.</source>
         <translation>拡張子または正確なファイル名でファイルの扱いを決めます。これらの規則は入力フォルダー全体に適用されます。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1583" />
+        <location filename="..\extract_text_gui.py" line="1585" />
         <source>File extension filter</source>
         <translation>ファイル拡張子フィルター</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1587" />
+        <location filename="..\extract_text_gui.py" line="1589" />
         <source>Rules are matched by extension or by exact file name. “Mention only” writes the path without extracting the code (useful for .svg icons, source maps or lock files); “Ignore completely” leaves the file out of the report. These rules override the built-in binary detection.</source>
         <translation>規則は拡張子または正確なファイル名で照合されます。「パスのみ記載」はコードを抽出せずにパスだけを書き出します（.svg アイコン、ソースマップ、ロックファイルに便利です）。「完全に無視」はファイルをレポートから除外します。これらの規則は組み込みのバイナリ検出より優先されます。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1599" />
+        <location filename="..\extract_text_gui.py" line="1601" />
         <source>Examples: .svg → Mention only · .map → Ignore completely · package-lock.json → Mention only</source>
         <translation>例: .svg → パスのみ記載 · .map → 完全に無視 · package-lock.json → パスのみ記載</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1609" />
+        <location filename="..\extract_text_gui.py" line="1611" />
         <source>Extension or file</source>
         <translation>拡張子またはファイル</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1609" />
+        <location filename="..\extract_text_gui.py" line="1611" />
         <source>Action</source>
         <translation>操作</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1633" />
+        <location filename="..\extract_text_gui.py" line="1635" />
         <source>Add rule</source>
         <translation>規則を追加</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1635" />
+        <location filename="..\extract_text_gui.py" line="1637" />
         <source>Add an empty rule and type an extension or file name</source>
         <translation>空の規則を追加し、拡張子またはファイル名を入力します</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1641" />
+        <location filename="..\extract_text_gui.py" line="1643" />
         <source>Add common rules</source>
         <translation>一般的な規則を追加</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1644" />
+        <location filename="..\extract_text_gui.py" line="1646" />
         <source>Add common web and repository rules without changing the rules that are already listed</source>
         <translation>既存の規則を変更せずに、Web とリポジトリの一般的な規則を追加します</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1962" />
-        <location filename="..\extract_text_gui.py" line="1654" />
+        <location filename="..\extract_text_gui.py" line="1964" />
+        <location filename="..\extract_text_gui.py" line="1656" />
         <source>Remove selected</source>
         <translation>選択した項目を削除</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1660" />
+        <location filename="..\extract_text_gui.py" line="1662" />
         <source>Clear all rules</source>
         <translation>すべての規則を削除</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1683" />
+        <location filename="..\extract_text_gui.py" line="1685" />
         <source>Select up to {count} files or directories to exclude from the extraction. When a directory is excluded, everything inside it is skipped. Empty selectors are ignored.</source>
         <translation>抽出から除外するファイルまたはディレクトリを最大 {count} 個選択してください。ディレクトリを除外すると、その中のすべてがスキップされます。空のセレクタは無視されます。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1695" />
+        <location filename="..\extract_text_gui.py" line="1697" />
         <source>Show hidden files and folders</source>
         <translation>隠しファイルとフォルダを表示</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1698" />
+        <location filename="..\extract_text_gui.py" line="1700" />
         <source>Reveal entries such as .git so they can be excluded</source>
         <translation>.gitなどのエントリを表示して除外できるようにする</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1709" />
+        <location filename="..\extract_text_gui.py" line="1711" />
         <source>Add multiple folders…</source>
         <translation>複数のフォルダを追加…</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1711" />
+        <location filename="..\extract_text_gui.py" line="1713" />
         <source>Select several folders at once and fill the exclusion selectors automatically</source>
         <translation>複数のフォルダを一度に選択し、除外セレクタを自動的に入力</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1721" />
+        <location filename="..\extract_text_gui.py" line="1723" />
         <source>Files and directories to exclude</source>
         <translation>除外するファイルとディレクトリ</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1734" />
+        <location filename="..\extract_text_gui.py" line="1736" />
         <source>Not selected</source>
         <translation>未選択</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1735" />
+        <location filename="..\extract_text_gui.py" line="1737" />
         <source>Path that will be skipped in the extraction</source>
         <translation>抽出でスキップされるパス</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1739" />
+        <location filename="..\extract_text_gui.py" line="1741" />
         <source>Exclude a directory…</source>
         <translation>ディレクトリを除外…</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1740" />
+        <location filename="..\extract_text_gui.py" line="1742" />
         <source>Exclude a file…</source>
         <translation>ファイルを除外…</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1749" />
+        <location filename="..\extract_text_gui.py" line="1751" />
         <source>Clear</source>
         <translation>クリア</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1766" />
+        <location filename="..\extract_text_gui.py" line="1768" />
         <source>Clear All</source>
         <translation>すべてクリア</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1768" />
+        <location filename="..\extract_text_gui.py" line="1770" />
         <source>Clear all selectors at once</source>
         <translation>すべてのセレクタを一度にクリア</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1798" />
+        <location filename="..\extract_text_gui.py" line="1800" />
         <source>Extension starting with a dot (.svg) or exact file name (package-lock.json)</source>
         <translation>ドットで始まる拡張子 (.svg) または正確なファイル名 (package-lock.json)</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1807" />
+        <location filename="..\extract_text_gui.py" line="1809" />
         <source>Extract content</source>
         <translation>内容を抽出</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1808" />
+        <location filename="..\extract_text_gui.py" line="1810" />
         <source>Mention only (path)</source>
         <translation>パスのみ記載</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1809" />
+        <location filename="..\extract_text_gui.py" line="1811" />
         <source>Ignore completely</source>
         <translation>完全に無視</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1812" />
+        <location filename="..\extract_text_gui.py" line="1814" />
         <source>What to do with matching files</source>
         <translation>一致したファイルの処理方法</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1876" />
+        <location filename="..\extract_text_gui.py" line="1878" />
         <source>Folders and files that belong to a repository's tooling rather than to the project itself. They are matched by name, so nothing has to be selected by hand, and they are skipped wherever they appear in the tree.</source>
         <translation>リポジトリのツール類に属し、プロジェクト本体には含まれないフォルダーとファイルです。名前で判定するため手動で選択する必要はなく、ツリー内のどこにあってもスキップされます。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1887" />
+        <location filename="..\extract_text_gui.py" line="1889" />
         <source>Skip development files and folders</source>
         <translation>開発用ファイルとフォルダーをスキップ</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1890" />
+        <location filename="..\extract_text_gui.py" line="1892" />
         <source>When checked, the names below are left out of the report. Uncheck it to extract everything again.</source>
         <translation>チェックすると、下の名前はレポートから除外されます。チェックを外すと再びすべて抽出します。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1903" />
+        <location filename="..\extract_text_gui.py" line="1905" />
         <source>Folders and files to skip</source>
         <translation>スキップするフォルダーとファイル</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1907" />
+        <location filename="..\extract_text_gui.py" line="1909" />
         <source>Each entry is skipped together with everything inside it. The directory tree of the report is still written; only the content of these entries is left out.</source>
         <translation>各項目はその中身ごとスキップされます。レポートのディレクトリツリーはそのまま出力され、これらの項目の内容だけが除外されます。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1918" />
+        <location filename="..\extract_text_gui.py" line="1920" />
         <source>Name</source>
         <translation>名前</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1918" />
+        <location filename="..\extract_text_gui.py" line="1920" />
         <source>Kind</source>
         <translation>種類</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1942" />
+        <location filename="..\extract_text_gui.py" line="1944" />
         <source>Add entry</source>
         <translation>項目を追加</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1944" />
+        <location filename="..\extract_text_gui.py" line="1946" />
         <source>Add an empty entry and type a folder or file name</source>
         <translation>空の項目を追加し、フォルダー名またはファイル名を入力します</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1950" />
+        <location filename="..\extract_text_gui.py" line="1952" />
         <source>Restore default list</source>
         <translation>既定のリストに戻す</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1953" />
+        <location filename="..\extract_text_gui.py" line="1955" />
         <source>Replace the list with the default development entries</source>
         <translation>リストを既定の開発用項目に置き換えます</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1968" />
+        <location filename="..\extract_text_gui.py" line="1970" />
         <source>Clear all</source>
         <translation>すべてクリア</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="1992" />
+        <location filename="..\extract_text_gui.py" line="1994" />
         <source>Folder or file name, matched where it appears in the tree (.git, .venv, LICENSE)</source>
         <translation>フォルダー名またはファイル名。ツリー内のどこでも一致します (.git, .venv, LICENSE)</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2000" />
+        <location filename="..\extract_text_gui.py" line="2002" />
         <source>Folder</source>
         <translation>フォルダー</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2001" />
+        <location filename="..\extract_text_gui.py" line="2003" />
         <source>File</source>
         <translation>ファイル</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2004" />
+        <location filename="..\extract_text_gui.py" line="2006" />
         <source>Whether the name is a folder or a file</source>
         <translation>名前がフォルダーかファイルかを指定します</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2082" />
+        <location filename="..\extract_text_gui.py" line="2084" />
         <source>Select directory to exclude</source>
         <translation>除外するディレクトリを選択</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2086" />
+        <location filename="..\extract_text_gui.py" line="2088" />
         <source>Select file to exclude</source>
         <translation>除外するファイルを選択</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2088" />
+        <location filename="..\extract_text_gui.py" line="2090" />
         <source>All files (*)</source>
         <translation>すべてのファイル (*)</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2106" />
+        <location filename="..\extract_text_gui.py" line="2108" />
         <source>Select folders to exclude</source>
         <translation>除外するフォルダを選択</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2181" />
+        <location filename="..\extract_text_gui.py" line="2183" />
         <source>Selectors full</source>
         <translation>セレクタがいっぱいです</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2182" />
+        <location filename="..\extract_text_gui.py" line="2184" />
         <source>{missing} of the {selected} selected folders could not be added: all {total} selectors are in use.</source>
         <translation>{selected}個の選択フォルダのうち{missing}個を追加できませんでした: すべての{total}セレクタが使用中です。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2205" />
+        <location filename="..\extract_text_gui.py" line="2207" />
         <source>{used} of {total} selectors in use</source>
         <translation>{used}/{total} セレクタ使用中</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2223" />
+        <location filename="..\extract_text_gui.py" line="2225" />
         <source>&amp;File</source>
         <translation>&amp;ファイル</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2224" />
+        <location filename="..\extract_text_gui.py" line="2226" />
         <source>&amp;Quit</source>
         <translation>&amp;終了</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2230" />
+        <location filename="..\extract_text_gui.py" line="2232" />
         <source>&amp;View</source>
         <translation>&amp;表示</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2231" />
+        <location filename="..\extract_text_gui.py" line="2233" />
         <source>&amp;Theme</source>
         <translation>&amp;テーマ</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2233" />
+        <location filename="..\extract_text_gui.py" line="2235" />
         <source>&amp;Light</source>
         <translation>&amp;ライト</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2234" />
+        <location filename="..\extract_text_gui.py" line="2236" />
         <source>&amp;Dark</source>
         <translation>&amp;ダーク</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2245" />
+        <location filename="..\extract_text_gui.py" line="2247" />
         <source>&amp;Help</source>
         <translation>&amp;ヘルプ</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2247" />
+        <location filename="..\extract_text_gui.py" line="2249" />
         <source>&amp;About {name}…</source>
         <translation>&amp;{name} について…</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2267" />
+        <location filename="..\extract_text_gui.py" line="2269" />
         <source>About {name}</source>
         <translation>{name} について</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2282" />
+        <location filename="..\extract_text_gui.py" line="2284" />
         <source>Select input folder</source>
         <translation>入力フォルダーを選択</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2290" />
+        <location filename="..\extract_text_gui.py" line="2292" />
         <source>Select output folder</source>
         <translation>出力フォルダーを選択</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2300" />
+        <location filename="..\extract_text_gui.py" line="2302" />
         <source>Select output file</source>
         <translation>出力ファイルを選択</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2302" />
+        <location filename="..\extract_text_gui.py" line="2304" />
         <source>Text files (*.txt);;All files (*)</source>
         <translation>テキストファイル (*.txt);;すべてのファイル (*)</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2333" />
+        <location filename="..\extract_text_gui.py" line="2335" />
         <source>Select folder to list</source>
         <translation>リスト対象フォルダを選択</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2386" />
+        <location filename="..\extract_text_gui.py" line="2388" />
         <source>Quick setup applied: input folder {folder}</source>
         <translation>クイックセットアップが適用されました: 入力フォルダ {folder}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2413" />
+        <location filename="..\extract_text_gui.py" line="2415" />
         <source>Invalid input folder</source>
         <translation>無効な入力フォルダ</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2414" />
+        <location filename="..\extract_text_gui.py" line="2416" />
         <source>The input folder does not exist:
 {path}</source>
         <translation>入力フォルダが存在しません:
 {path}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2424" />
+        <location filename="..\extract_text_gui.py" line="2426" />
         <source>Missing output folder</source>
         <translation>出力フォルダが不足しています</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2425" />
+        <location filename="..\extract_text_gui.py" line="2427" />
         <source>Please choose an output folder for the report.</source>
         <translation>レポートの出力フォルダを選択してください。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2433" />
+        <location filename="..\extract_text_gui.py" line="2435" />
         <source>Missing output file</source>
         <translation>出力ファイルが不足しています</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2434" />
+        <location filename="..\extract_text_gui.py" line="2436" />
         <source>Please enter an output file name.</source>
         <translation>出力ファイル名を入力してください。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2447" />
+        <location filename="..\extract_text_gui.py" line="2449" />
         <source>Output inside the input folder</source>
         <translation>出力先が入力フォルダー内にあります</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2448" />
+        <location filename="..\extract_text_gui.py" line="2450" />
         <source>The report cannot be saved inside the input folder:
 {path}
 
@@ -620,65 +620,65 @@ Choose an output folder outside the input folder so that the files being analyze
 解析対象のファイルが上書きされないよう、入力フォルダーの外に出力フォルダーを選択してください。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2458" />
+        <location filename="..\extract_text_gui.py" line="2460" />
         <source>Extraction started: {source} → {target}</source>
         <translation>抽出開始: {source} → {target}</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2462" />
+        <location filename="..\extract_text_gui.py" line="2464" />
         <source>Extracting…</source>
         <translation>抽出中…</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="2489" />
+        <location filename="..\extract_text_gui.py" line="2491" />
         <source>Cancelling…</source>
         <translation>キャンセル中…</translation>
     </message>
 </context><context>
     <name>QuickSetupDialog</name>
     <message>
-        <location filename="..\extract_text_gui.py" line="991" />
-        <location filename="..\extract_text_gui.py" line="925" />
+        <location filename="..\extract_text_gui.py" line="993" />
+        <location filename="..\extract_text_gui.py" line="927" />
         <source>Quick setup</source>
         <translation>クイックセットアップ</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="931" />
+        <location filename="..\extract_text_gui.py" line="933" />
         <source>The program was opened from a new location:</source>
         <translation>プログラムが新しい場所から開かれました:</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="941" />
+        <location filename="..\extract_text_gui.py" line="943" />
         <source>Select the input folder among the folders of this location. The output file will be named &lt;folder&gt;_src.txt and the output folder will be this location itself.</source>
         <translation>この場所のフォルダから入力フォルダを選択してください。出力ファイル名は &lt;folder&gt;_src.txt で、出力フォルダはこの場所自体です。</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="953" />
+        <location filename="..\extract_text_gui.py" line="955" />
         <source>Input folder: not selected</source>
         <translation>入力フォルダ: 未選択</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="954" />
+        <location filename="..\extract_text_gui.py" line="956" />
         <source>Select input folder…</source>
         <translation>入力フォルダを選択…</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="965" />
+        <location filename="..\extract_text_gui.py" line="967" />
         <source>Apply</source>
         <translation>適用</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="968" />
+        <location filename="..\extract_text_gui.py" line="970" />
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="982" />
+        <location filename="..\extract_text_gui.py" line="984" />
         <source>Select input folder</source>
         <translation>入力フォルダーを選択</translation>
     </message>
     <message>
-        <location filename="..\extract_text_gui.py" line="992" />
+        <location filename="..\extract_text_gui.py" line="994" />
         <source>Select the input folder first, or cancel the setup.</source>
         <translation>まず入力フォルダを選択するか、セットアップをキャンセルしてください。</translation>
     </message>

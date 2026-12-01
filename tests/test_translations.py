@@ -108,3 +108,38 @@ def test_no_unfinished_messages_in_locale_catalogs() -> None:
             or not (translation.text or "").strip()
         ]
         assert not unfinished, f"{locale}: unfinished messages {unfinished}"
+
+
+ABOUT_SOURCE = (
+    "Turns a GitHub repository — or a web page saved with Ctrl + S in "
+    "Chrome — into a single clean .txt report for an AI agent. It walks "
+    "the folder recursively, extracts text files, lists binaries by name "
+    "only, and lets you exclude folders or filter by extension, exact "
+    "file name and development files."
+)
+ABOUT_ES = (
+    "Convierte un repositorio de GitHub —o una página web guardada con "
+    "Ctrl + S en Chrome— en un único informe .txt limpio para un agente "
+    "de IA. Recorre la carpeta de forma recursiva, extrae los archivos de "
+    "texto, lista los binarios solo por su nombre y permite excluir "
+    "carpetas o filtrar por extensión, nombre exacto de archivo y archivos "
+    "de desarrollo."
+)
+
+
+def test_about_description_with_unicode_source_is_translated() -> None:
+    """QTranslator.translate() cannot take non-ASCII source in PyQt6.
+
+    QCoreApplication.translate() is what AboutWidget actually uses, so the
+    check must go through the application translator instead.
+    """
+    from PyQt6.QtCore import QCoreApplication
+    from PyQt6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    translator = _load_translator("es_ES")
+    app.installTranslator(translator)
+    try:
+        assert QCoreApplication.translate("AboutWidget", ABOUT_SOURCE) == ABOUT_ES
+    finally:
+        app.removeTranslator(translator)
