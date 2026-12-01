@@ -426,19 +426,63 @@ python3 translations/generate_translations.py            # write the .ts files
 python3 translations/generate_translations.py --compile  # write .ts + compile .qm
 ```
 
-`lrelease` is a Qt Linguist tool, not part of PyQt6 itself, and Qt Creator does
-not need to be installed: the script looks for it on PATH and then in the
-`pyqt6-tools` / PySide6 wheels. `pip install pyqt6-tools` is enough to provide
-it if it is missing; you can also add the folder containing `lrelease.exe` to
-PATH.
+### Updating the `.ts` files on Windows 10/11
 
-When interface strings change, refresh the base `.ts` first so the new
-messages exist in every locale file:
+`lrelease.exe` belongs to Qt Linguist. It is **not** included in PyQt6, Qt
+Creator is **not** required, and it is often not on `PATH`. Install the tools
+with:
 
-```bash
-pylupdate6 --no-obsolete extract_text_gui.py --ts translations/webpage-text-extractor.ts
-python3 translations/generate_translations.py --compile
+```bat
+py -m pip install -r requirements-build.txt
+py -m pip install pyqt6-tools
 ```
+
+Afterwards `lrelease.exe` can normally be found in one of these folders
+(replace `Python311` with your Python version):
+
+```text
+%LOCALAPPDATA%\Programs\Python\Python311\Lib\site-packages\qt6_applications\Qt\bin\lrelease.exe
+%LOCALAPPDATA%\Programs\Python\Python311\Lib\site-packages\PySide6\lrelease.exe
+%APPDATA%\Python\Python311\site-packages\qt6_applications\Qt\bin\lrelease.exe
+```
+
+To see the exact paths for your installation:
+
+```bat
+py -c "import sysconfig, pathlib; p = pathlib.Path(sysconfig.get_paths()['purelib']); print(p / 'qt6_applications' / 'Qt' / 'bin' / 'lrelease.exe'); print(p / 'PySide6' / 'lrelease.exe')"
+```
+
+`where lrelease` returning nothing is fine: `generate_translations.py` looks
+in those folders automatically. Add the folder containing `lrelease.exe` to
+`PATH` only if you want to run the Qt tool by hand.
+
+The whole process, from the repository root in **PowerShell or cmd**:
+
+```bat
+py -m pip install -r requirements-build.txt
+py -m pip install pyqt6-tools
+
+REM 1. Refresh the base .ts with the strings currently used by the GUI.
+REM    pylupdate6 is an executable in Scripts\; "py -m pylupdate6" does not work.
+pylupdate6 --no-obsolete extract_text_gui.py --ts translations\webpage-text-extractor.ts
+
+REM 2. Add the translations. Edit TRANSLATIONS in translations\generate_translations.py.
+REM    Do not edit translations\<locale>\webpage-text-extractor.ts by hand:
+REM    the generator overwrites those files from the base .ts on every run.
+
+REM 3. Regenerate every locale .ts and compile the .qm files with lrelease.
+py translations\generate_translations.py --compile
+```
+
+Use the **same interpreter** for all four commands — the one where you
+installed the dependencies. If several Pythons are installed, select it
+explicitly, for example `py -3.11 translations\generate_translations.py --compile`
+(or call its full path). Otherwise `py` may pick another
+installation that cannot see `pyqt6-tools`.
+
+On Linux/macOS the same steps use `python3` and `pylupdate6` without the
+`.exe`, and `lrelease` may come from the system Qt package instead of
+`pyqt6-tools`.
 
 Place (or regenerate) the resulting `webpage-text-extractor_<locale>.qm`
 file (for example `webpage-text-extractor_es.qm`) in the `translations/`

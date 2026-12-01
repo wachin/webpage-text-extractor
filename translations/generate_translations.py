@@ -1914,24 +1914,30 @@ def find_lrelease() -> str:
     """Return a usable lrelease executable.
 
     lrelease is part of Qt's Linguist tools, not of PyQt6 itself. Qt Creator
-    calls it but does not have to be installed. On this machine it is
-    available through the pyqt6-tools / PySide6 wheels even though it is not
-    on PATH, so look in the usual places before giving up.
+    calls it but does not have to be installed. The pyqt6-tools / PySide6
+    wheels provide it even when it is not on PATH, so look in the usual
+    places before giving up.
+
+    sysconfig is used instead of importing PyQt6: this script must also run
+    when PyQt6 is not importable (a different interpreter, a PYTHONPATH
+    shim, or a machine with only the translation tools installed).
     """
-    from PyQt6.QtCore import QLibraryInfo
+    import sysconfig
 
     candidates = [
         "lrelease",  # PATH, when a Qt SDK is installed
         "lrelease-qt6",
     ]
-    qt_bin = QLibraryInfo.path(QLibraryInfo.LibraryPath.BinariesPath)
-    if qt_bin:
-        candidates.append(str(Path(qt_bin) / "lrelease.exe"))
-        candidates.append(str(Path(qt_bin) / "lrelease"))
-    # .../site-packages/PyQt6/Qt6/bin -> .../site-packages
-    site = Path(qt_bin).parent.parent.parent
-    for folder in ("qt6_applications/Qt/bin", "PySide6", "PyQt6_tools"):
+    site = Path(sysconfig.get_paths()["purelib"])
+    # PyQt6 wheel, pyqt6-tools wheel and PySide6 wheel, in that order.
+    for folder in (
+        "PyQt6/Qt6/bin",
+        "qt6_applications/Qt/bin",
+        "PySide6",
+        "PyQt6_tools",
+    ):
         candidates.append(str(site / folder / "lrelease.exe"))
+        candidates.append(str(site / folder / "lrelease"))
 
     for candidate in candidates:
         found = shutil.which(candidate) if os.sep not in candidate and "/" not in candidate else candidate
