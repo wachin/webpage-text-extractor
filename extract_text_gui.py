@@ -14,6 +14,11 @@ Features
 * Tab "Exclusions": 18 selectors to exclude directories or files; they can
   be filled in bulk with "Add multiple folders..." and hidden entries
   (.git, .venv, ...) can be revealed with "Show hidden files and folders".
+* Tab "Extension filter": rules by extension or exact file name, with three
+  actions (extract, mention only, ignore).
+* Tab "Development files": folders and files that belong to a repository's
+  tooling (.git, .venv, node_modules, LICENSE, ...) are skipped by name,
+  wherever they appear. The list is editable and can be switched off.
 * Help > About: developer information dialog; program icon on the left,
   text on the right, with clickable e-mail and website links.
 * Light and dark themes (menu View > Theme).
@@ -174,6 +179,58 @@ DEFAULT_EXTENSION_RULES = (
     ("npm-shrinkwrap.json", FILTER_MENTION),
     ("pnpm-lock.yaml", FILTER_MENTION),
     ("go.sum", FILTER_MENTION),
+    # Qt translation sources. Their content is long XML that says nothing
+    # about the application, so the path is enough.
+    (".ts", FILTER_MENTION),
+)
+
+# ---------------------------------------------------------------------------
+# Development files
+# ---------------------------------------------------------------------------
+# Names that belong to the tooling of a source repository rather than to the
+# project itself: virtual environments, package caches, build output and the
+# VCS metadata. They are matched by name (a folder called `.git` is skipped
+# wherever it appears), not by absolute path, so no folder has to be selected
+# by hand.
+#
+# `LICENSE` deserves a note: it is a legal text of tens of kilobytes that is
+# identical across repositories, so it is listed but not extracted. The same
+# goes for `COPYING` and `NOTICE`, its two usual equivalents.
+DEFAULT_DEVELOPMENT_NAMES = (
+    # Version control
+    (".git", "dir"),
+    (".svn", "dir"),
+    (".hg", "dir"),
+    # Python environments and caches
+    (".venv", "dir"),
+    ("venv", "dir"),
+    ("env", "dir"),
+    ("__pycache__", "dir"),
+    (".mypy_cache", "dir"),
+    (".pytest_cache", "dir"),
+    (".ruff_cache", "dir"),
+    (".tox", "dir"),
+    (".nox", "dir"),
+    # JavaScript / TypeScript
+    ("node_modules", "dir"),
+    (".next", "dir"),
+    ("dist", "dir"),
+    ("build", "dir"),
+    (".parcel-cache", "dir"),
+    (".turbo", "dir"),
+    # Other tooling
+    (".idea", "dir"),
+    (".vscode", "dir"),
+    (".DS_Store", "file"),
+    ("Thumbs.db", "file"),
+    # Legal texts that are identical everywhere
+    ("LICENSE", "file"),
+    ("LICENSE.txt", "file"),
+    ("LICENSE.md", "file"),
+    ("COPYING", "file"),
+    ("COPYING.txt", "file"),
+    ("NOTICE", "file"),
+    ("NOTICE.txt", "file"),
 )
 
 
@@ -587,6 +644,36 @@ def extension_action(path: str, rules: list) -> str:
         return FILTER_MENTION
     return FILTER_EXTRACT
 
+
+def is_development_entry(
+    name: str, is_directory: bool, names: Optional[list] = None
+) -> bool:
+    """Return True when `name` is a development folder or file.
+
+    `names` is a list of (name, kind) pairs — the ones shown in the
+    "Development files" tab. When it is omitted,
+    `DEFAULT_DEVELOPMENT_NAMES` is used.
+
+    Matching is by base name and case-insensitive, so a `.git` folder is
+    recognised wherever it appears in the tree. The kind is taken into
+    account: `dist` and `build` are dropped only as folders, so a file
+    called `build` is still read.
+    """
+    if names is None:
+        names = DEFAULT_DEVELOPMENT_NAMES
+    lowered = name.lower()
+    for token, kind in names:
+        token = str(token).strip().lower()
+        if not token:
+            continue
+        if kind == "dir" and not is_directory:
+            continue
+        if kind == "file" and is_directory:
+            continue
+        if lowered == token:
+            return True
+    return False
+
 # ---------------------------------------------------------------------------
 # Themes (light / dark)
 # ---------------------------------------------------------------------------
@@ -861,6 +948,8 @@ class ExtractionWorker(QThread):
         exclusions: list,
         tree_folders: Optional[list] = None,
         extension_rules: Optional[list] = None,
+        skip_development: bool = False,
+        development_names: Optional[list] = None,
         parent: Optional[QWidget] = None,
     ) -> None:
         super().__init__(parent)
@@ -876,8 +965,24 @@ class ExtractionWorker(QThread):
             for token, action in (extension_rules or [])
             if normalize_filter_token(token)
         ]
+        # Development folders and files (.git, .venv, LICENSE, ...).
+        self.skip_development = skip_development
+        names = development_names if development_names is not None else DEFAULT_DEVELOPMENT_NAMES
+        self.development_names = [
+            (str(token).strip().lower(), kind)
+            for token, kind in names
+            if str(token).strip()
+        ]
 
     # -- helpers -----------------------------------------------------------
+
+    def _is_development(self, path: str, is_directory: bool) -> bool:
+        """True when `path` is a development entry and skipping is enabled."""
+        if not self.skip_development:
+            return False
+        return is_development_entry(
+            os.path.basename(path), is_directory, self.development_names
+        )
 
     @staticmethod
     def _normalize(path: str) -> str:
@@ -915,6 +1020,7 @@ class ExtractionWorker(QThread):
                 if not self._is_excluded(
                     os.path.join(root, name), excluded_dirs, excluded_files
                 )
+                and not self._is_development(os.path.join(root, name), True)
             ]
             total += sum(
                 1
@@ -922,6 +1028,7 @@ class ExtractionWorker(QThread):
                 if not self._is_excluded(
                     os.path.join(root, name), excluded_dirs, excluded_files
                 )
+                and not self._is_development(os.path.join(root, name), False)
             )
         return total
 
@@ -1044,6 +1151,13 @@ class ExtractionWorker(QThread):
                                     path=full_path
                                 )
                             )
+                    elif self._is_development(full_path, True):
+                        excluded_count += 1
+                        self.log_message.emit(
+                            self.tr(
+                                "[skipped, development folder] {path}"
+                            ).format(path=full_path)
+                        )
                     else:
                         kept_dirs.append(name)
                 subdirs[:] = kept_dirs
@@ -1060,6 +1174,13 @@ class ExtractionWorker(QThread):
                         excluded_count += 1
                         self.log_message.emit(
                             self.tr("[excluded] {path}").format(path=path)
+                        )
+                    elif self._is_development(path, False):
+                        excluded_count += 1
+                        self.log_message.emit(
+                            self.tr(
+                                "[skipped, development file] {path}"
+                            ).format(path=path)
                         )
                     else:
                         action = extension_action(path, self.extension_rules)
@@ -1233,6 +1354,9 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self._build_exclusions_tab(), self.tr("Exclusions"))
         self.tabs.addTab(
             self._build_filter_tab(), self.tr("Extension filter")
+        )
+        self.tabs.addTab(
+            self._build_development_tab(), self.tr("Development files")
         )
         self.setCentralWidget(self.tabs)
         self.statusBar().showMessage(self.tr("Ready"))
@@ -1660,6 +1784,198 @@ class MainWindow(QMainWindow):
             rules[token] = action
         return list(rules.items())
 
+    def _build_development_tab(self) -> QWidget:
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+
+        content = QWidget()
+        layout = QVBoxLayout(content)
+
+        intro = QLabel(
+            self.tr(
+                "Folders and files that belong to a repository's tooling "
+                "rather than to the project itself. They are matched by name, "
+                "so nothing has to be selected by hand, and they are skipped "
+                "wherever they appear in the tree."
+            )
+        )
+        intro.setWordWrap(True)
+        layout.addWidget(intro)
+
+        self.skip_development_check = QCheckBox(
+            self.tr("Skip development files and folders")
+        )
+        self.skip_development_check.setToolTip(
+            self.tr(
+                "When checked, the names below are left out of the report. "
+                "Uncheck it to extract everything again."
+            )
+        )
+        self.skip_development_check.setChecked(
+            self.settings.value("development/enabled", True, type=bool)
+        )
+        self.skip_development_check.toggled.connect(
+            lambda checked: self.settings.setValue("development/enabled", checked)
+        )
+        layout.addWidget(self.skip_development_check)
+
+        group = QGroupBox(self.tr("Folders and files to skip"))
+        group_layout = QVBoxLayout()
+
+        hint = QLabel(
+            self.tr(
+                "Each entry is skipped together with everything inside it. "
+                "The directory tree of the report is still written; only the "
+                "content of these entries is left out."
+            )
+        )
+        hint.setWordWrap(True)
+        group_layout.addWidget(hint)
+
+        self.dev_table = QTableWidget(0, 2)
+        self.dev_table.setHorizontalHeaderLabels(
+            [self.tr("Name"), self.tr("Kind")]
+        )
+        self.dev_table.verticalHeader().setVisible(False)
+        self.dev_table.setAlternatingRowColors(True)
+        self.dev_table.setSelectionBehavior(
+            QAbstractItemView.SelectionBehavior.SelectRows
+        )
+        self.dev_table.setSelectionMode(
+            QAbstractItemView.SelectionMode.ExtendedSelection
+        )
+        self.dev_table.setEditTriggers(
+            QAbstractItemView.EditTrigger.DoubleClicked
+            | QAbstractItemView.EditTrigger.EditKeyPressed
+            | QAbstractItemView.EditTrigger.SelectedClicked
+        )
+        dev_header = self.dev_table.horizontalHeader()
+        dev_header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        dev_header.setSectionResizeMode(
+            1, QHeaderView.ResizeMode.ResizeToContents
+        )
+        self.dev_table.setMinimumHeight(240)
+        group_layout.addWidget(self.dev_table, 1)
+
+        dev_buttons = QHBoxLayout()
+        self.add_dev_button = QPushButton(self.tr("Add entry"))
+        self.add_dev_button.setToolTip(
+            self.tr("Add an empty entry and type a folder or file name")
+        )
+        self.add_dev_button.clicked.connect(self._add_empty_development_rule)
+        dev_buttons.addWidget(self.add_dev_button)
+
+        self.restore_dev_button = QPushButton(
+            self.tr("Restore default list")
+        )
+        self.restore_dev_button.setToolTip(
+            self.tr(
+                "Replace the list with the default development entries"
+            )
+        )
+        self.restore_dev_button.clicked.connect(
+            self._restore_development_defaults
+        )
+        dev_buttons.addWidget(self.restore_dev_button)
+
+        self.remove_dev_button = QPushButton(self.tr("Remove selected"))
+        self.remove_dev_button.clicked.connect(
+            self._remove_selected_development
+        )
+        dev_buttons.addWidget(self.remove_dev_button)
+
+        self.clear_dev_button = QPushButton(self.tr("Clear all"))
+        self.clear_dev_button.clicked.connect(self._clear_development_rules)
+        dev_buttons.addWidget(self.clear_dev_button)
+        dev_buttons.addStretch(1)
+        group_layout.addLayout(dev_buttons)
+
+        group.setLayout(group_layout)
+        layout.addWidget(group, 1)
+        layout.addStretch(0)
+
+        self._add_development_rules(DEFAULT_DEVELOPMENT_NAMES)
+
+        scroll.setWidget(content)
+        return scroll
+
+    # -- development filter helpers ----------------------------------------
+
+    def _add_development_row(self, token: str, kind: str) -> int:
+        """Append one development row and return its index."""
+        row = self.dev_table.rowCount()
+        self.dev_table.insertRow(row)
+
+        item = QTableWidgetItem(token)
+        item.setToolTip(
+            self.tr(
+                "Folder or file name, matched where it appears in the tree "
+                "(.git, .venv, LICENSE)"
+            )
+        )
+        self.dev_table.setItem(row, 0, item)
+
+        combo = QComboBox()
+        combo.addItem(self.tr("Folder"), "dir")
+        combo.addItem(self.tr("File"), "file")
+        index = combo.findData(kind)
+        combo.setCurrentIndex(index if index >= 0 else 0)
+        combo.setToolTip(self.tr("Whether the name is a folder or a file"))
+        self.dev_table.setCellWidget(row, 1, combo)
+        return row
+
+    def _add_development_rules(self, rules: list) -> None:
+        """Add the development names that are not already listed."""
+        existing = {
+            (token.lower(), kind) for token, kind in self._collect_development_names()
+        }
+        for token, kind in rules:
+            key = (str(token).strip().lower(), kind)
+            if not key[0] or key in existing:
+                continue
+            self._add_development_row(token, kind)
+            existing.add(key)
+
+    def _add_empty_development_rule(self) -> None:
+        row = self._add_development_row("", "dir")
+        self.dev_table.setCurrentCell(row, 0)
+        item = self.dev_table.item(row, 0)
+        if item is not None:
+            self.dev_table.editItem(item)
+
+    def _remove_selected_development(self) -> None:
+        rows = sorted(
+            {index.row() for index in self.dev_table.selectedIndexes()},
+            reverse=True,
+        )
+        if not rows and self.dev_table.currentRow() >= 0:
+            rows = [self.dev_table.currentRow()]
+        for row in rows:
+            self.dev_table.removeRow(row)
+
+    def _clear_development_rules(self) -> None:
+        self.dev_table.setRowCount(0)
+
+    def _restore_development_defaults(self) -> None:
+        self._clear_development_rules()
+        self._add_development_rules(DEFAULT_DEVELOPMENT_NAMES)
+
+    def _collect_development_names(self) -> list:
+        """Return the table as a list of (name, kind) pairs."""
+        names = {}
+        for row in range(self.dev_table.rowCount()):
+            item = self.dev_table.item(row, 0)
+            token = item.text().strip() if item else ""
+            if not token:
+                continue
+            combo = self.dev_table.cellWidget(row, 1)
+            kind = combo.currentData() if isinstance(combo, QComboBox) else "dir"
+            if kind not in ("dir", "file"):
+                kind = "dir"
+            names[(token.lower(), kind)] = (token, kind)
+        return list(names.values())
+
     # -- exclusions helpers ------------------------------------------------
 
     @staticmethod
@@ -2077,6 +2393,8 @@ class MainWindow(QMainWindow):
             self._collect_exclusions(),
             tree_folders,
             self._collect_extension_rules(),
+            self.skip_development_check.isChecked(),
+            self._collect_development_names(),
         )
         self.worker.log_message.connect(self._append_log)
         self.worker.progress_changed.connect(self.progress.setValue)
@@ -2153,6 +2471,27 @@ class MainWindow(QMainWindow):
                     )
                     if normalize_filter_token(token):
                         self._add_filter_row(token, action)
+                # Rules added in a later version (for example .ts) are
+                # appended to the saved ones: the user's own choices are
+                # kept, but the new defaults are not lost.
+                self._add_filter_rules(DEFAULT_EXTENSION_RULES)
+
+            if self.settings.value("development/configured", False, type=bool):
+                self._clear_development_rules()
+                dev_names = self._read_list(self.settings, "development/names")
+                dev_kinds = self._read_list(self.settings, "development/kinds")
+                for row, token in enumerate(dev_names):
+                    kind = (
+                        dev_kinds[row] if row < len(dev_kinds) else "dir"
+                    )
+                    if str(token).strip():
+                        self._add_development_row(token, kind)
+                # The same as with the extension rules: entries added in a
+                # later version are appended, the user's own list is kept.
+                self._add_development_rules(DEFAULT_DEVELOPMENT_NAMES)
+                self.skip_development_check.setChecked(
+                    self.settings.value("development/enabled", True, type=bool)
+                )
         finally:
             self._restoring = False
         self._update_exclusion_status()
@@ -2183,6 +2522,14 @@ class MainWindow(QMainWindow):
             "filters/actions", [action for _token, action in filter_rules]
         )
         self.settings.setValue("filters/configured", True)
+        development = self._collect_development_names()
+        self.settings.setValue(
+            "development/names", [token for token, _kind in development]
+        )
+        self.settings.setValue(
+            "development/kinds", [kind for _token, kind in development]
+        )
+        self.settings.setValue("development/configured", True)
         # Write the file right away instead of waiting for the process to
         # end, so the portable .ini appears as soon as settings are saved.
         self.settings.sync()

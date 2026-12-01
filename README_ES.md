@@ -127,9 +127,23 @@ español.
   - **Solo mencionar (ruta)** — se escribe la ruta en el informe pero no se lee el archivo, por ejemplo `/ruta/del/archivo/diseño.svg`.
   - **Ignorar por completo** — el archivo no aparece en el informe.
 
-  Las reglas de nombre exacto tienen prioridad sobre las de extensión, y gana la extensión más larga (`.min.js` sobre `.js`); una regla posterior sustituye a otra anterior con el mismo patrón. Las reglas se guardan entre sesiones. Las reglas predeterminadas dejan como *Solo mencionar* `.svg`, `.map`, `.min.js`, `.min.css`, archivos de bloqueo, `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml` y `go.sum`; **Agregar reglas comunes** las restaura y **Borrar todas las reglas** las elimina. Elegir *Extraer contenido* también anula la detección integrada de binarios, así que puedes incluir el código de un SVG si de verdad lo necesitas.
+  Las reglas de nombre exacto tienen prioridad sobre las de extensión, y gana la extensión más larga (`.min.js` sobre `.js`); una regla posterior sustituye a otra anterior con el mismo patrón. Las reglas se guardan entre sesiones. Las reglas predeterminadas dejan como *Solo mencionar* `.svg`, `.map`, `.min.js`, `.min.css`, archivos de bloqueo, `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `go.sum` y las fuentes de traducción de Qt (`.ts`); **Agregar reglas comunes** las restaura y **Borrar todas las reglas** las elimina. Elegir *Extraer contenido* también anula la detección integrada de binarios, así que puedes incluir el código de un SVG si de verdad lo necesitas.
 
   ![Pestaña Filtro por extensión de la interfaz gráfica](images/03-Extension-filter.png)
+
+- **Pestaña Archivos de desarrollo**: por defecto el informe deja fuera las
+  carpetas y archivos que pertenecen a las herramientas de un repositorio y no
+  al proyecto: `.git`, `.svn`, `.hg`, `.venv`, `venv`, `env`, `__pycache__`, las
+  cachés de Python y JavaScript, `node_modules`, `.next`, `dist`, `build`,
+  `.idea`, `.vscode`, `.DS_Store`, `Thumbs.db` y los archivos legales habituales
+  (`LICENSE`, `COPYING`, `NOTICE`). Se identifican **por nombre**, así que una
+  carpeta `.git` se omite donde aparezca y no hay que seleccionar nada a mano.
+  Las entradas omitidas se anotan en el registro de ejecución pero no aparecen
+  en el informe. La lista es editable (se pueden añadir o quitar nombres y cada
+  entrada se marca como *Carpeta* o *Archivo*), **Restaurar lista predeterminada**
+  recupera los valores iniciales, y **Omitir archivos y carpetas de desarrollo**
+  desactiva todo el comportamiento: desmárcalo para volver a extraerlo todo.
+  La lista y la casilla se guardan entre sesiones.
 
 - **Ayuda → Acerca de**: diálogo de información para el desarrollador — icono del programa a la izquierda, texto a la derecha — con enlace de correo y enlace web clicables (abren el cliente de correo y el navegador predeterminados).
 - **Temas claro y oscuro**: _Ver → Tema_.
@@ -150,8 +164,8 @@ El icono del programa es [`icons/webpage-text-extractor.svg`](icons/webpage-text
 ### Dónde se guarda la configuración
 
 La interfaz recuerda el tamaño y la posición de la ventana, las últimas
-carpetas, las exclusiones y las reglas del filtro de extensiones. **Dónde los
-guarda depende de cómo se ejecute:**
+carpetas, las exclusiones, las reglas del filtro de extensiones y la lista de
+archivos de desarrollo. **Dónde los guarda depende de cómo se ejecute:**
 
 | Cómo se ejecuta | Archivo de configuración |
 |---|---|
@@ -181,13 +195,13 @@ para localizar el `.AppImage` real y escribir allí el `.ini`.
 
 Borra el archivo `.ini` para restablecer la configuración.
 
-### Compilaciones portables (ZIP e instalador en Windows, AppImage en Linux)
+### Compilaciones portables (ZIP en Windows, AppImage en Linux)
 
 Solo se empaqueta la interfaz gráfica. `extract_text.py` y
 `extract_text_simple.py` son herramientas de terminal que solo necesitan Python
 y nunca se incluyen en un ejecutable.
 
-**Windows — carpeta portable en ZIP, más un instalador (Nuitka)**
+**Windows — carpeta portable en ZIP (Nuitka)**
 
 [Nuitka](https://nuitka.net/) compila el código Python a C y lo enlaza con la
 biblioteca de C. El resultado es un programa nativo de verdad, no un archivo
@@ -215,7 +229,7 @@ que lleva dentro Python, PyQt6, el icono y las traducciones. Cópialo a
 cualquier carpeta, dale permiso de ejecución (`chmod +x`) y ejecútalo. Crea su
 `.ini` a su lado.
 
-#### Por qué un ZIP y un instalador en lugar de un único `.exe`
+#### Por qué un ZIP en lugar de un único `.exe`
 
 La primera compilación de Windows usaba el modo `--onefile` de Nuitka, que
 empaqueta toda la aplicación en un `.exe` que se descomprime solo en `%TEMP%`
@@ -347,6 +361,19 @@ con `lrelease`) con:
 ```bash
 python3 translations/generate_translations.py            # escribe los archivos .ts
 python3 translations/generate_translations.py --compile  # escribe .ts y compila .qm
+```
+
+`lrelease` es una herramienta de Qt Linguist, no parte de PyQt6, y no hace falta
+instalar Qt Creator: el script lo busca en PATH y después en los paquetes
+`pyqt6-tools` / PySide6. `pip install pyqt6-tools` basta para tenerlo si falta;
+también puedes añadir a PATH la carpeta que contiene `lrelease.exe`.
+
+Cuando cambien las cadenas de la interfaz, actualiza primero el `.ts` base para
+que los mensajes nuevos existan en todos los idiomas:
+
+```bash
+pylupdate6 --no-obsolete extract_text_gui.py --ts translations/webpage-text-extractor.ts
+python3 translations/generate_translations.py --compile
 ```
 
 Coloca (o regenera) el archivo `webpage-text-extractor_<locale>.qm` resultante

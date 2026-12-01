@@ -17,6 +17,8 @@ translated strings (placeholders like {path} must be kept verbatim),
 regenerate, and commit the new .ts/.qm files. Translations can also be
 refined afterwards with Qt Linguist.
 """
+import os
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -1595,11 +1597,364 @@ TRANSLATIONS["zh_HK"] = {
 
 
 # ---------------------------------------------------------------------------
+# Strings for the "Development files" tab. The base .ts was refreshed with
+# pylupdate6 after adding the tab, so these messages now exist in every
+# locale file; without them Qt falls back to English.
+# ---------------------------------------------------------------------------
+
+_DEV_KEYS = (
+    "[skipped, development folder] {path}",
+    "[skipped, development file] {path}",
+    "Development files",
+    "Folders and files that belong to a repository's tooling rather than to the project itself. They are matched by name, so nothing has to be selected by hand, and they are skipped wherever they appear in the tree.",
+    "Skip development files and folders",
+    "When checked, the names below are left out of the report. Uncheck it to extract everything again.",
+    "Folders and files to skip",
+    "Each entry is skipped together with everything inside it. The directory tree of the report is still written; only the content of these entries is left out.",
+    "Name",
+    "Kind",
+    "Add entry",
+    "Add an empty entry and type a folder or file name",
+    "Restore default list",
+    "Replace the list with the default development entries",
+    "Clear all",
+    "Folder or file name, matched where it appears in the tree (.git, .venv, LICENSE)",
+    "Folder",
+    "File",
+    "Whether the name is a folder or a file",
+)
+
+_DEV_TRANSLATIONS = {
+    "es_ES": (
+        "[omitida, carpeta de desarrollo] {path}",
+        "[omitido, archivo de desarrollo] {path}",
+        "Archivos de desarrollo",
+        "Carpetas y archivos que pertenecen a las herramientas de un repositorio y no al propio proyecto. Se identifican por su nombre, así que no hay que seleccionar nada a mano, y se omiten allí donde aparezcan en el árbol.",
+        "Omitir archivos y carpetas de desarrollo",
+        "Si está marcado, los nombres de abajo se dejan fuera del informe. Desmárcalo para volver a extraerlo todo.",
+        "Carpetas y archivos que omitir",
+        "Cada entrada se omite junto con todo lo que contiene. El árbol de directorios del informe se sigue escribiendo; solo se deja fuera el contenido de estas entradas.",
+        "Nombre", "Tipo", "Añadir entrada",
+        "Añade una entrada vacía y escribe un nombre de carpeta o archivo",
+        "Restaurar lista predeterminada",
+        "Sustituir la lista por las entradas de desarrollo predeterminadas",
+        "Borrar todo",
+        "Nombre de carpeta o archivo, coincidente donde aparezca en el árbol (.git, .venv, LICENSE)",
+        "Carpeta", "Archivo",
+        "Si el nombre es una carpeta o un archivo",
+    ),
+    "de_DE": (
+        "[übersprungen, Entwicklungsordner] {path}",
+        "[übersprungen, Entwicklungsdatei] {path}",
+        "Entwicklungsdateien",
+        "Ordner und Dateien, die zur Werkzeugumgebung eines Repositories gehören und nicht zum Projekt selbst. Sie werden anhand ihres Namens erkannt, es muss also nichts manuell ausgewählt werden, und sie werden überall im Baum übersprungen.",
+        "Entwicklungsdateien und -ordner überspringen",
+        "Wenn aktiviert, werden die unten aufgeführten Namen nicht in den Bericht aufgenommen. Deaktivieren, um wieder alles zu extrahieren.",
+        "Zu überspringende Ordner und Dateien",
+        "Jeder Eintrag wird zusammen mit seinem gesamten Inhalt übersprungen. Die Verzeichnisstruktur des Berichts wird weiterhin geschrieben; nur der Inhalt dieser Einträge fehlt.",
+        "Name", "Typ", "Eintrag hinzufügen",
+        "Leeren Eintrag hinzufügen und einen Ordner- oder Dateinamen eingeben",
+        "Standardliste wiederherstellen",
+        "Die Liste durch die standardmäßigen Entwicklungseinträge ersetzen",
+        "Alle löschen",
+        "Ordner- oder Dateiname, überall im Baum erkannt (.git, .venv, LICENSE)",
+        "Ordner", "Datei",
+        "Ob der Name ein Ordner oder eine Datei ist",
+    ),
+    "fr_FR": (
+        "[ignoré, dossier de développement] {path}",
+        "[ignoré, fichier de développement] {path}",
+        "Fichiers de développement",
+        "Dossiers et fichiers qui appartiennent aux outils d’un dépôt plutôt qu’au projet lui-même. Ils sont reconnus par leur nom : aucune sélection manuelle n’est nécessaire, et ils sont ignorés partout dans l’arborescence.",
+        "Ignorer les fichiers et dossiers de développement",
+        "Si cette case est cochée, les noms ci-dessous sont exclus du rapport. Décochez-la pour tout extraire à nouveau.",
+        "Dossiers et fichiers à ignorer",
+        "Chaque entrée est ignorée avec tout ce qu’elle contient. L’arborescence du rapport est toujours écrite ; seul le contenu de ces entrées est laissé de côté.",
+        "Nom", "Type", "Ajouter une entrée",
+        "Ajouter une entrée vide et saisir un nom de dossier ou de fichier",
+        "Restaurer la liste par défaut",
+        "Remplacer la liste par les entrées de développement par défaut",
+        "Tout effacer",
+        "Nom de dossier ou de fichier, reconnu partout dans l’arborescence (.git, .venv, LICENSE)",
+        "Dossier", "Fichier",
+        "Indique si le nom est un dossier ou un fichier",
+    ),
+    "fr_CA": (
+        "[ignoré, dossier de développement] {path}",
+        "[ignoré, fichier de développement] {path}",
+        "Fichiers de développement",
+        "Dossiers et fichiers qui appartiennent aux outils d’un dépôt plutôt qu’au projet lui-même. Ils sont reconnus par leur nom : aucune sélection manuelle n’est nécessaire, et ils sont ignorés partout dans l’arborescence.",
+        "Ignorer les fichiers et dossiers de développement",
+        "Si cette case est cochée, les noms ci-dessous sont exclus du rapport. Décochez-la pour tout extraire à nouveau.",
+        "Dossiers et fichiers à ignorer",
+        "Chaque entrée est ignorée avec tout ce qu’elle contient. L’arborescence du rapport est toujours écrite ; seul le contenu de ces entrées est laissé de côté.",
+        "Nom", "Type", "Ajouter une entrée",
+        "Ajouter une entrée vide et saisir un nom de dossier ou de fichier",
+        "Restaurer la liste par défaut",
+        "Remplacer la liste par les entrées de développement par défaut",
+        "Tout effacer",
+        "Nom de dossier ou de fichier, reconnu partout dans l’arborescence (.git, .venv, LICENSE)",
+        "Dossier", "Fichier",
+        "Indique si le nom est un dossier ou un fichier",
+    ),
+    "id_ID": (
+        "[dilewati, folder pengembangan] {path}",
+        "[dilewati, berkas pengembangan] {path}",
+        "Berkas pengembangan",
+        "Folder dan berkas yang termasuk perkakas repositori, bukan proyek itu sendiri. Cocok berdasarkan nama, jadi tidak perlu memilih apa pun secara manual, dan dilewati di mana pun muncul di pohon.",
+        "Lewati berkas dan folder pengembangan",
+        "Jika dicentang, nama di bawah tidak dimasukkan ke laporan. Matikan untuk mengekstrak semuanya lagi.",
+        "Folder dan berkas yang dilewati",
+        "Setiap entri dilewati beserta seluruh isinya. Pohon direktori laporan tetap ditulis; hanya isi entri ini yang ditinggalkan.",
+        "Nama", "Jenis", "Tambah entri",
+        "Tambah entri kosong dan ketik nama folder atau berkas",
+        "Pulihkan daftar bawaan",
+        "Ganti daftar dengan entri pengembangan bawaan",
+        "Hapus semua",
+        "Nama folder atau berkas, cocok di mana pun di pohon (.git, .venv, LICENSE)",
+        "Folder", "Berkas",
+        "Apakah nama itu folder atau berkas",
+    ),
+    "ja_JP": (
+        "[スキップ: 開発用フォルダー] {path}",
+        "[スキップ: 開発用ファイル] {path}",
+        "開発用ファイル",
+        "リポジトリのツール類に属し、プロジェクト本体には含まれないフォルダーとファイルです。名前で判定するため手動で選択する必要はなく、ツリー内のどこにあってもスキップされます。",
+        "開発用ファイルとフォルダーをスキップ",
+        "チェックすると、下の名前はレポートから除外されます。チェックを外すと再びすべて抽出します。",
+        "スキップするフォルダーとファイル",
+        "各項目はその中身ごとスキップされます。レポートのディレクトリツリーはそのまま出力され、これらの項目の内容だけが除外されます。",
+        "名前", "種類", "項目を追加",
+        "空の項目を追加し、フォルダー名またはファイル名を入力します",
+        "既定のリストに戻す",
+        "リストを既定の開発用項目に置き換えます",
+        "すべてクリア",
+        "フォルダー名またはファイル名。ツリー内のどこでも一致します (.git, .venv, LICENSE)",
+        "フォルダー", "ファイル",
+        "名前がフォルダーかファイルかを指定します",
+    ),
+    "ko": (
+        "[건너뜀, 개발 폴더] {path}",
+        "[건너뜀, 개발 파일] {path}",
+        "개발 파일",
+        "프로젝트 자체가 아니라 저장소 도구에 속하는 폴더와 파일입니다. 이름으로 찾으므로 직접 선택할 필요가 없으며 트리의 어디에 있든 건너뜁니다.",
+        "개발 파일 및 폴더 건너뛰기",
+        "선택하면 아래 이름이 보고서에서 제외됩니다. 선택을 해제하면 모두 다시 추출합니다.",
+        "건너뛸 폴더 및 파일",
+        "각 항목은 그 안의 모든 내용과 함께 건너뜁니다. 보고서의 디렉터리 트리는 계속 기록되며, 해당 항목의 내용만 제외됩니다.",
+        "이름", "종류", "항목 추가",
+        "빈 항목을 추가하고 폴더 또는 파일 이름을 입력하세요",
+        "기본 목록 복원",
+        "목록을 기본 개발 항목으로 바꿉니다",
+        "모두 지우기",
+        "폴더 또는 파일 이름이며, 트리의 어디에서든 일치합니다 (.git, .venv, LICENSE)",
+        "폴더", "파일",
+        "이름이 폴더인지 파일인지 지정합니다",
+    ),
+    "pt_BR": (
+        "[ignorado, pasta de desenvolvimento] {path}",
+        "[ignorado, arquivo de desenvolvimento] {path}",
+        "Arquivos de desenvolvimento",
+        "Pastas e arquivos que pertencem às ferramentas de um repositório e não ao projeto em si. São reconhecidos pelo nome, então não é preciso selecionar nada manualmente, e são ignorados em qualquer ponto da árvore.",
+        "Ignorar arquivos e pastas de desenvolvimento",
+        "Quando marcado, os nomes abaixo ficam fora do relatório. Desmarque para extrair tudo novamente.",
+        "Pastas e arquivos a ignorar",
+        "Cada entrada é ignorada junto com tudo o que contém. A árvore de diretórios do relatório continua sendo escrita; apenas o conteúdo dessas entradas fica de fora.",
+        "Nome", "Tipo", "Adicionar entrada",
+        "Adicione uma entrada vazia e digite um nome de pasta ou arquivo",
+        "Restaurar lista padrão",
+        "Substituir a lista pelas entradas de desenvolvimento padrão",
+        "Limpar tudo",
+        "Nome de pasta ou arquivo, reconhecido em qualquer ponto da árvore (.git, .venv, LICENSE)",
+        "Pasta", "Arquivo",
+        "Indica se o nome é uma pasta ou um arquivo",
+    ),
+    "pt_PT": (
+        "[ignorado, pasta de desenvolvimento] {path}",
+        "[ignorado, ficheiro de desenvolvimento] {path}",
+        "Ficheiros de desenvolvimento",
+        "Pastas e ficheiros que pertencem às ferramentas de um repositório e não ao projeto em si. São reconhecidos pelo nome, pelo que não é preciso selecionar nada manualmente, e são ignorados em qualquer ponto da árvore.",
+        "Ignorar ficheiros e pastas de desenvolvimento",
+        "Quando marcado, os nomes abaixo ficam fora do relatório. Desmarque para extrair tudo novamente.",
+        "Pastas e ficheiros a ignorar",
+        "Cada entrada é ignorada juntamente com tudo o que contém. A árvore de diretórios do relatório continua a ser escrita; apenas o conteúdo destas entradas fica de fora.",
+        "Nome", "Tipo", "Adicionar entrada",
+        "Adicione uma entrada vazia e escreva um nome de pasta ou ficheiro",
+        "Restaurar lista predefinida",
+        "Substituir a lista pelas entradas de desenvolvimento predefinidas",
+        "Limpar tudo",
+        "Nome de pasta ou ficheiro, reconhecido em qualquer ponto da árvore (.git, .venv, LICENSE)",
+        "Pasta", "Ficheiro",
+        "Indica se o nome é uma pasta ou um ficheiro",
+    ),
+    "th_TH": (
+        "[ข้าม, โฟลเดอร์สำหรับการพัฒนา] {path}",
+        "[ข้าม, ไฟล์สำหรับการพัฒนา] {path}",
+        "ไฟล์สำหรับการพัฒนา",
+        "โฟลเดอร์และไฟล์ที่เป็นส่วนหนึ่งของเครื่องมือของ repository ไม่ใช่ตัวโปรเจกต์เอง ระบบจับคู่ตามชื่อ จึงไม่ต้องเลือกเอง และจะข้ามทุกตำแหน่งที่ปรากฏในโครงสร้าง",
+        "ข้ามไฟล์และโฟลเดอร์สำหรับการพัฒนา",
+        "เมื่อทำเครื่องหมายแล้ว ชื่อด้านล่างจะถูกตัดออกจากรายงาน ยกเลิกเครื่องหมายเพื่อดึงข้อมูลทั้งหมดอีกครั้ง",
+        "โฟลเดอร์และไฟล์ที่จะข้าม",
+        "แต่ละรายการจะถูกข้ามพร้อมเนื้อหาทั้งหมด โครงสร้างไดเรกทอรีของรายงานยังคงเขียนอยู่ เฉพาะเนื้อหาของรายการเหล่านี้ที่ถูกตัดออก",
+        "ชื่อ", "ประเภท", "เพิ่มรายการ",
+        "เพิ่มรายการว่างแล้วพิมพ์ชื่อโฟลเดอร์หรือไฟล์",
+        "คืนค่ารายการเริ่มต้น",
+        "แทนที่รายการด้วยรายการสำหรับการพัฒนาเริ่มต้น",
+        "ล้างทั้งหมด",
+        "ชื่อโฟลเดอร์หรือไฟล์ จับคู่ทุกตำแหน่งในโครงสร้าง (.git, .venv, LICENSE)",
+        "โฟลเดอร์", "ไฟล์",
+        "ระบุว่าชื่อเป็นโฟลเดอร์หรือไฟล์",
+    ),
+    "tr_TR": (
+        "[atlandı, geliştirme klasörü] {path}",
+        "[atlandı, geliştirme dosyası] {path}",
+        "Geliştirme dosyaları",
+        "Deponun araçlarına ait olan, projenin kendisine ait olmayan klasör ve dosyalar. Ada göre eşleşir, elle seçim gerekmez ve ağaçta nerede görünürse görünsün atlanır.",
+        "Geliştirme dosya ve klasörlerini atla",
+        "İşaretlendiğinde aşağıdaki adlar rapora dahil edilmez. Her şeyi yeniden çıkarmak için işareti kaldırın.",
+        "Atlanacak klasör ve dosyalar",
+        "Her giriş, içindeki her şeyle birlikte atlanır. Raporun dizin ağacı yazılmaya devam eder; yalnızca bu girişlerin içeriği dışarıda bırakılır.",
+        "Ad", "Tür", "Giriş ekle",
+        "Boş bir giriş ekleyin ve bir klasör veya dosya adı yazın",
+        "Varsayılan listeyi geri yükle",
+        "Listeyi varsayılan geliştirme girişleriyle değiştir",
+        "Tümünü temizle",
+        "Klasör veya dosya adı; ağaçta nerede olursa olsun eşleşir (.git, .venv, LICENSE)",
+        "Klasör", "Dosya",
+        "Adın klasör mü dosya mı olduğunu belirtir",
+    ),
+    "ru_RU": (
+        "[пропущено, папка разработки] {path}",
+        "[пропущено, файл разработки] {path}",
+        "Файлы разработки",
+        "Папки и файлы, относящиеся к инструментам репозитория, а не к самому проекту. Они определяются по имени, поэтому ничего не нужно выбирать вручную, и они пропускаются в любом месте дерева.",
+        "Пропускать файлы и папки разработки",
+        "Если флажок установлен, перечисленные ниже имена не попадают в отчёт. Снимите флажок, чтобы извлечь всё снова.",
+        "Папки и файлы для пропуска",
+        "Каждая запись пропускается вместе со всем содержимым. Дерево каталогов в отчёте по-прежнему выводится; исключается только содержимое этих записей.",
+        "Имя", "Тип", "Добавить запись",
+        "Добавить пустую запись и ввести имя папки или файла",
+        "Восстановить список по умолчанию",
+        "Заменить список записями разработки по умолчанию",
+        "Очистить всё",
+        "Имя папки или файла, совпадает в любом месте дерева (.git, .venv, LICENSE)",
+        "Папка", "Файл",
+        "Указывает, является ли имя папкой или файлом",
+    ),
+    "zh_CN": (
+        "[已跳过，开发文件夹] {path}",
+        "[已跳过，开发文件] {path}",
+        "开发文件",
+        "属于仓库工具而非项目本身的文件夹和文件。它们按名称匹配，因此无需手动选择，在目录树中的任何位置都会被跳过。",
+        "跳过开发文件和文件夹",
+        "勾选后，下面的名称将不包含在报告中。取消勾选可重新提取所有内容。",
+        "要跳过的文件夹和文件",
+        "每一项都会连同其中的所有内容一起跳过。报告的目录树仍会写入，只省略这些项的内容。",
+        "名称", "类型", "添加条目",
+        "添加一个空条目并输入文件夹或文件名",
+        "恢复默认列表",
+        "用默认开发条目替换当前列表",
+        "全部清除",
+        "文件夹或文件名，在目录树中的任何位置都匹配（.git、.venv、LICENSE）",
+        "文件夹", "文件",
+        "指定该名称是文件夹还是文件",
+    ),
+    "zh_TW": (
+        "[已略過，開發資料夾] {path}",
+        "[已略過，開發檔案] {path}",
+        "開發檔案",
+        "屬於儲存庫工具而非專案本身的資料夾與檔案。它們依名稱比對，因此不需要手動選取，且在目錄樹中的任何位置都會被略過。",
+        "略過開發檔案與資料夾",
+        "勾選後，下列名稱將不包含在報告中。取消勾選可重新擷取所有內容。",
+        "要略過的資料夾與檔案",
+        "每個項目都會連同其中的所有內容一起略過。報告的目錄樹仍會寫入，只省略這些項目的內容。",
+        "名稱", "類型", "新增項目",
+        "新增一個空白項目並輸入資料夾或檔案名稱",
+        "還原預設清單",
+        "用預設開發項目取代目前清單",
+        "全部清除",
+        "資料夾或檔案名稱，在目錄樹中的任何位置都符合（.git、.venv、LICENSE）",
+        "資料夾", "檔案",
+        "指定該名稱是資料夾還是檔案",
+    ),
+    "zh_HK": (
+        "[已略過，開發資料夾] {path}",
+        "[已略過，開發檔案] {path}",
+        "開發檔案",
+        "屬於儲存庫工具而非項目本身的資料夾與檔案。它們按名稱配對，因此無需手動選擇，並在目錄樹中的任何位置都會被略過。",
+        "略過開發檔案與資料夾",
+        "勾選後，以下名稱將不包含在報告中。取消勾選可重新提取所有內容。",
+        "要略過的資料夾與檔案",
+        "每個項目都會連同其中的所有內容一起略過。報告的目錄樹仍會寫入，只省略這些項目的內容。",
+        "名稱", "類型", "新增項目",
+        "新增一個空白項目並輸入資料夾或檔案名稱",
+        "還原預設清單",
+        "用預設開發項目取代目前清單",
+        "全部清除",
+        "資料夾或檔案名稱，在目錄樹中的任何位置都配對（.git、.venv、LICENSE）",
+        "資料夾", "檔案",
+        "指定該名稱是資料夾還是檔案",
+    ),
+}
+
+for _locale, _values in _DEV_TRANSLATIONS.items():
+    assert len(_values) == len(_DEV_KEYS), _locale
+    TRANSLATIONS[_locale].update(zip(_DEV_KEYS, _values))
+
+
+# ---------------------------------------------------------------------------
 # Writer / compiler: renders per-locale .ts files from TRANSLATIONS and
 # (optionally) compiles them to .qm with lrelease.
 # ---------------------------------------------------------------------------
 
 APP_ID = "webpage-text-extractor"
+
+
+def find_lrelease() -> str:
+    """Return a usable lrelease executable.
+
+    lrelease is part of Qt's Linguist tools, not of PyQt6 itself. Qt Creator
+    calls it but does not have to be installed. On this machine it is
+    available through the pyqt6-tools / PySide6 wheels even though it is not
+    on PATH, so look in the usual places before giving up.
+    """
+    from PyQt6.QtCore import QLibraryInfo
+
+    candidates = [
+        "lrelease",  # PATH, when a Qt SDK is installed
+        "lrelease-qt6",
+    ]
+    qt_bin = QLibraryInfo.path(QLibraryInfo.LibraryPath.BinariesPath)
+    if qt_bin:
+        candidates.append(str(Path(qt_bin) / "lrelease.exe"))
+        candidates.append(str(Path(qt_bin) / "lrelease"))
+    # .../site-packages/PyQt6/Qt6/bin -> .../site-packages
+    site = Path(qt_bin).parent.parent.parent
+    for folder in ("qt6_applications/Qt/bin", "PySide6", "PyQt6_tools"):
+        candidates.append(str(site / folder / "lrelease.exe"))
+
+    for candidate in candidates:
+        found = shutil.which(candidate) if os.sep not in candidate and "/" not in candidate else candidate
+        if not found:
+            continue
+        path = Path(found)
+        if not path.is_file():
+            continue
+        try:
+            subprocess.run(
+                [str(path), "-v"],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+        return str(path)
+    raise RuntimeError(
+        "lrelease not found. Install 'pyqt6-tools' or the Qt Linguist "
+        "tools, or add the folder containing lrelease.exe to PATH."
+    )
 
 
 def write_translations() -> None:
@@ -1629,12 +1984,14 @@ def write_translations() -> None:
 def compile_all() -> None:
     """Compile every <locale>/webpage-text-extractor.ts to
     translations/{APP_ID}_{locale}.qm with lrelease."""
+    lrelease = find_lrelease()
+    print(f"using lrelease: {lrelease}")
     for locale in TRANSLATIONS:
         ts_path = HERE / locale / "webpage-text-extractor.ts"
         qm_path = HERE / f"{APP_ID}_{locale}.qm"
         try:
             subprocess.run(
-                ["lrelease", str(ts_path), "-qm", str(qm_path)],
+                [lrelease, str(ts_path), "-qm", str(qm_path)],
                 check=True, capture_output=True, text=True,
             )
             print(f"compiled {qm_path}")

@@ -283,9 +283,243 @@ def test_worker_mentions_and_ignores_filtered_files(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Report format (CLI and GUI must agree)
+# Development files
 # ---------------------------------------------------------------------------
 
+
+def test_ts_translation_sources_are_mentioned_only() -> None:
+    """Qt .ts files are long XML: the path is enough."""
+    rules = extract_text_gui.DEFAULT_EXTENSION_RULES
+
+    assert _action("translations/es_ES.ts", rules) == (
+        extract_text_gui.FILTER_MENTION
+    )
+    assert _action("translations/en_US.ts", rules) == (
+        extract_text_gui.FILTER_MENTION
+    )
+
+
+def test_development_names_match_by_base_name() -> None:
+    is_dev = extract_text_gui.is_development_entry
+
+    assert is_dev(".git", True)
+    assert is_dev(".venv", True)
+    assert is_dev("node_modules", True)
+    assert is_dev("__pycache__", True)
+    assert is_dev("LICENSE", False)
+    assert is_dev("license.txt", False)  # case-insensitive
+
+
+def test_development_entries_are_case_insensitive() -> None:
+    is_dev = extract_text_gui.is_development_entry
+
+    assert is_dev(".GIT", True)
+    assert is_dev("Node_Modules", True)
+    assert is_dev("License", False)
+
+
+def test_development_folders_do_not_match_files() -> None:
+    """`build` and `dist` are dropped as folders, so a file may keep them."""
+    is_dev = extract_text_gui.is_development_entry
+
+    assert is_dev("build", True) is True
+    assert is_dev("dist", True) is True
+    assert is_dev("build", False) is False
+    assert is_dev("dist", False) is False
+
+
+def test_development_files_do_not_match_folders() -> None:
+    is_dev = extract_text_gui.is_development_entry
+
+    assert is_dev("LICENSE", False) is True
+    assert is_dev("LICENSE", True) is False
+
+
+def test_development_matching_needs_the_exact_name() -> None:
+    """A file whose name merely starts like LICENSE is still extracted."""
+    is_dev = extract_text_gui.is_development_entry
+
+    assert is_dev("LICENSE_COPIA", False) is False
+    assert is_dev("LICENSE-MIT", False) is False
+    assert is_dev("main.py", False) is False
+
+
+def test_development_entries_are_enabled_by_default(tmp_path: Path, monkeypatch) -> None:
+    """The "Development files" tab starts checked."""
+    from PyQt6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(
+        extract_text_gui,
+        "settings_path",
+        lambda directory=None: tmp_path / extract_text_gui.SETTINGS_FILE_NAME,
+    )
+    window = extract_text_gui.MainWindow()
+    try:
+        assert window.skip_development_check.isChecked() is True
+        assert window.dev_table.rowCount() > 0
+    finally:
+        window.close()
+    assert app is not None
+
+
+def test_worker_skips_development_folders_and_files(tmp_path: Path) -> None:
+    from PyQt6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+
+    input_dir = tmp_path / "repo"
+    input_dir.mkdir()
+    (input_dir / "main.py").write_text("print(1)", encoding="utf-8")
+    (input_dir / "LICENSE").write_text("MIT License text", encoding="utf-8")
+    for folder, name in (
+        (".git", "config"),
+        (".venv", "site.py"),
+        ("node_modules", "index.js"),
+        ("__pycache__", "main.pyc"),
+    ):
+        target = input_dir / folder
+        target.mkdir()
+        (target / name).write_text("secret content", encoding="utf-8")
+    output = tmp_path / "report.txt"
+
+    worker = extract_text_gui.ExtractionWorker(
+        str(input_dir),
+        str(output),
+        [],
+        [],
+        list(extract_text_gui.DEFAULT_EXTENSION_RULES),
+        True,
+        list(extract_text_gui.DEFAULT_DEVELOPMENT_NAMES),
+    )
+    logs = []
+    worker.log_message.connect(logs.append)
+    worker.run()
+
+    report = output.read_text(encoding="utf-8")
+    assert "print(1)" in report
+    assert "secret content" not in report
+    assert "LICENSE" not in report
+    assert any("[skipped, development folder]" in line for line in logs)
+    assert any("[skipped, development file]" in line for line in logs)
+    assert app is not None
+
+
+def test_worker_extracts_development_files_when_disabled(
+    tmp_path: Path,
+) -> None:
+    """Unchecking the option brings every file back."""
+    from PyQt6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+
+    input_dir = tmp_path / "repo"
+    input_dir.mkdir()
+    (input_dir / "main.py").write_text("print(1)", encoding="utf-8")
+    (input_dir / "LICENSE").write_text("MIT License text", encoding="utf-8")
+    git_dir = input_dir / ".git"
+    git_dir.mkdir()
+    (git_dir / "config").write_text("[core]", encoding="utf-8")
+    output = tmp_path / "report.txt"
+
+    worker = extract_text_gui.ExtractionWorker(
+        str(input_dir),
+        str(output),
+        [],
+        [],
+        list(extract_text_gui.DEFAULT_EXTENSION_RULES),
+        False,
+        list(extract_text_gui.DEFAULT_DEVELOPMENT_NAMES),
+    )
+    logs = []
+    worker.log_message.connect(logs.append)
+    worker.run()
+
+    report = output.read_text(encoding="utf-8")
+    assert "MIT License text" in report
+    assert "[core]" in report
+    assert not any("development" in line for line in logs)
+    assert app is not None
+
+
+def test_development_list_can_be_customised(tmp_path: Path) -> None:
+    """The tab's list is what is used, not only the built-in one."""
+    from PyQt6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+
+    input_dir = tmp_path / "repo"
+    input_dir.mkdir()
+    (input_dir / "main.py").write_text("print(1)", encoding="utf-8")
+    (input_dir / "notes.txt").write_text("draft notes", encoding="utf-8")
+    output = tmp_path / "report.txt"
+
+    # The list in the tab is by exact name, so a custom entry works too.
+    worker = extract_text_gui.ExtractionWorker(
+        str(input_dir), str(output), [], [], [], True, [("notes.txt", "file")]
+    )
+    worker.run()
+
+    report = output.read_text(encoding="utf-8")
+    assert "print(1)" in report
+    assert "draft notes" not in report
+    assert app is not None
+
+
+def test_saved_rules_keep_the_user_choices_and_gain_the_new_defaults(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """A rule added in a later version reaches an already configured user.
+
+    The user's own rules and their actions are kept; the new defaults are
+    simply appended.
+    """
+    from PyQt6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+
+    # The settings must not touch the real configuration file.
+    monkeypatch.setattr(
+        extract_text_gui,
+        "settings_path",
+        lambda directory=None: tmp_path / extract_text_gui.SETTINGS_FILE_NAME,
+    )
+
+    window = extract_text_gui.MainWindow()
+    try:
+        # Simulate a configuration saved before .ts existed, with a rule
+        # the user had changed by hand.
+        window._clear_filter_rules()
+        window._add_filter_row(".svg", extract_text_gui.FILTER_IGNORE)
+        window._save_settings()
+
+        other = extract_text_gui.MainWindow()
+        try:
+            tokens = [
+                other.filter_table.item(row, 0).text()
+                for row in range(other.filter_table.rowCount())
+                if other.filter_table.item(row, 0)
+            ]
+            actions = {}
+            for row in range(other.filter_table.rowCount()):
+                item = other.filter_table.item(row, 0)
+                combo = other.filter_table.cellWidget(row, 1)
+                if item and combo is not None:
+                    actions[item.text()] = combo.currentData()
+
+            assert ".svg" in tokens
+            assert actions[".svg"] == extract_text_gui.FILTER_IGNORE
+            assert ".ts" in tokens
+        finally:
+            other.close()
+    finally:
+        window.close()
+    assert app is not None
+
+
+# ---------------------------------------------------------------------------
+# Report format (CLI and GUI must agree)
+# ---------------------------------------------------------------------------
 
 def test_report_headers_are_not_translated(tmp_path: Path) -> None:
     """The report separators are data: same strings in any UI language."""

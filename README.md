@@ -194,9 +194,23 @@ with any available locale, for example `es_ES.UTF-8` for Spanish.
   - **Mention only (path)** — the path is written to the report but the file is not read, for example `/path/to/file/design.svg`.
   - **Ignore completely** — the file does not appear in the report at all.
 
-  Exact file-name rules win over suffix rules, and the longest suffix wins (`.min.js` over `.js`); a later rule overrides an earlier rule with the same pattern. Rules are stored between sessions. The default rules keep `.svg`, `.map`, `.min.js`, `.min.css`, lock files, `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml` and `go.sum` as *Mention only*; **Add common rules** restores them and **Clear all rules** removes them. Choosing *Extract content* also overrides the built-in binary detection, so you can include an SVG's code if you really need it.
+  Exact file-name rules win over suffix rules, and the longest suffix wins (`.min.js` over `.js`); a later rule overrides an earlier rule with the same pattern. Rules are stored between sessions. The default rules keep `.svg`, `.map`, `.min.js`, `.min.css`, lock files, `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `go.sum` and Qt translation sources (`.ts`) as *Mention only*; **Add common rules** restores them and **Clear all rules** removes them. Choosing *Extract content* also overrides the built-in binary detection, so you can include an SVG's code if you really need it.
 
   ![Extension filter tab of the graphical interface](images/03-Extension-filter.png)
+
+- **Development files tab**: by default the report leaves out the folders and
+  files that belong to a repository's tooling rather than to the project:
+  `.git`, `.svn`, `.hg`, `.venv`, `venv`, `env`, `__pycache__`, the Python and
+  JavaScript caches, `node_modules`, `.next`, `dist`, `build`, `.idea`,
+  `.vscode`, `.DS_Store`, `Thumbs.db`, and the usual legal files (`LICENSE`,
+  `COPYING`, `NOTICE`). They are matched **by name**, so a `.git` folder is
+  skipped wherever it appears, and no folder has to be selected by hand.
+  Skipped entries are noted in the execution log but do not appear in the
+  report. The list is editable (names can be added or removed and each entry
+  is marked as *Folder* or *File*), **Restore default list** brings the
+  defaults back, and **Skip development files and folders** turns the whole
+  behaviour off — untick it to extract everything again. The list and the
+  checkbox are saved between sessions.
 
 - **Help → About**: developer information dialog — program icon on the left, text on the right — with a clickable email link (opens your default email client) and website link (opens your default browser).
 - **Light and dark themes**: _View → Theme_.
@@ -217,8 +231,8 @@ The program icon is [`icons/webpage-text-extractor.svg`](icons/webpage-text-extr
 ### Where the settings are stored
 
 The GUI remembers the window size and position, the last folders, the
-exclusions and the extension-filter rules. **Where it stores them depends on
-where the script is run from:**
+exclusions, the extension-filter rules and the development-files list.
+**Where it stores them depends on where the script is run from:**
 
 | How the program is run | Settings file |
 |---|---|
@@ -251,12 +265,12 @@ so the program uses the `APPIMAGE` environment variable to find the real
 
 Delete the `.ini` file to reset the settings.
 
-### Portable builds (Windows ZIP, installer and Linux AppImage)
+### Portable builds (Windows ZIP and Linux AppImage)
 
 Only the GUI is packaged. `extract_text.py` and `extract_text_simple.py` are
 command-line tools that need nothing but Python and are never bundled.
 
-**Windows — portable folder shipped as a ZIP, plus an installer (Nuitka)**
+**Windows — portable folder shipped as a ZIP (Nuitka)**
 
 [Nuitka](https://nuitka.net/) compiles the Python code to C and links it with
 the C runtime. The result is a real native program, not a self-extracting
@@ -283,7 +297,7 @@ The result is `dist/webpage-text-extractor-x86_64.AppImage`: one file that
 carries Python, PyQt6, the icon and the translations. Copy it to any folder,
 `chmod +x` it and run it. It creates its `.ini` next to itself.
 
-#### Why a ZIP and an installer instead of a single `.exe`
+#### Why a ZIP instead of a single `.exe`
 
 The first Windows build used Nuitka's `--onefile` mode, which packs the whole
 application into one `.exe` that unpacks itself into `%TEMP%` when it runs.
@@ -410,6 +424,20 @@ Per-locale `.ts` files live under `translations/<locale>/` and are generated
 ```bash
 python3 translations/generate_translations.py            # write the .ts files
 python3 translations/generate_translations.py --compile  # write .ts + compile .qm
+```
+
+`lrelease` is a Qt Linguist tool, not part of PyQt6 itself, and Qt Creator does
+not need to be installed: the script looks for it on PATH and then in the
+`pyqt6-tools` / PySide6 wheels. `pip install pyqt6-tools` is enough to provide
+it if it is missing; you can also add the folder containing `lrelease.exe` to
+PATH.
+
+When interface strings change, refresh the base `.ts` first so the new
+messages exist in every locale file:
+
+```bash
+pylupdate6 --no-obsolete extract_text_gui.py --ts translations/webpage-text-extractor.ts
+python3 translations/generate_translations.py --compile
 ```
 
 Place (or regenerate) the resulting `webpage-text-extractor_<locale>.qm`
