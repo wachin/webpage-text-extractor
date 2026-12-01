@@ -7,8 +7,8 @@
 # (`python extract_text.py ...`) and use just the standard library, so they
 # are not part of any bundle.
 #
-# The result is dist/webpage-text-extractor-portable.zip: unpack it anywhere
-# and run the webpage-text-extractor.exe inside. It is portable in the sense
+# The result is dist/repo2txt-portable.zip: unpack it anywhere
+# and run the repo2txt.exe inside. It is portable in the sense
 # that matters -- it keeps its configuration file next to itself, in the
 # folder where the user puts it.
 #
@@ -82,8 +82,8 @@ cd "$REPO_ROOT"
 PYTHON="${PYTHON:-python}"
 DIST_DIR="$REPO_ROOT/dist"
 BUILD_DIR="$REPO_ROOT/build/windows"
-APP_DIR_NAME="webpage-text-extractor"
-APP_NAME="Webpage Text Extractor"
+APP_DIR_NAME="repo2txt"
+APP_NAME="repo2txt"
 VERSION="$(cat "$REPO_ROOT/VERSION" 2>/dev/null || echo 1.0.0)"
 VERSION="${VERSION%%[[:space:]]*}"
 # Nuitka requires a four-part numeric version for the version resource.
@@ -96,8 +96,8 @@ case "$VERSION_NUMERIC" in
     *)       WINDOWS_VERSION="$VERSION_NUMERIC.0.0.0" ;;
 esac
 
-ICON_ICO="$REPO_ROOT/icons/ico/webpage-text-extractor.ico"
-ICON_PNG="$REPO_ROOT/icons/png/webpage-text-extractor_256.png"
+ICON_ICO="$REPO_ROOT/icons/ico/repo2txt.ico"
+ICON_PNG="$REPO_ROOT/icons/png/repo2txt_256.png"
 
 echo "==> Checking the icon files"
 if [ ! -f "$ICON_ICO" ] || [ ! -f "$ICON_PNG" ]; then
@@ -109,8 +109,8 @@ echo "==> Preparing the build directories"
 mkdir -p "$DIST_DIR" "$BUILD_DIR"
 # Remove any artifact left by an earlier run, so a failed build can never be
 # mistaken for a good one (the CI uploads whatever is in dist/).
-rm -f "$DIST_DIR/webpage-text-extractor.exe" \
-      "$DIST_DIR/webpage-text-extractor-portable.zip"
+rm -f "$DIST_DIR/repo2txt.exe" \
+      "$DIST_DIR/repo2txt-portable.zip"
 
 # MSVC is what the clean builds in the research used, and it is already on
 # the GitHub Actions Windows runner. On a machine without it Nuitka falls
@@ -133,10 +133,10 @@ echo "==> Compiling the GUI with Nuitka (this takes a few minutes)"
     --enable-plugin=pyqt6 \
     --windows-console-mode=disable \
     --windows-icon-from-ico="$ICON_ICO" \
-    --include-data-file="$ICON_PNG=icons/png/webpage-text-extractor_256.png" \
+    --include-data-file="$ICON_PNG=icons/png/repo2txt_256.png" \
     --include-data-dir="$REPO_ROOT/translations=translations" \
     --output-dir="$BUILD_DIR" \
-    --output-filename=webpage-text-extractor.exe \
+    --output-filename=repo2txt.exe \
     --company-name="Washington Indacochea Delgado" \
     --product-name="$APP_NAME" \
     --file-description="$APP_NAME" \
@@ -149,7 +149,7 @@ echo "==> Compiling the GUI with Nuitka (this takes a few minutes)"
 
 # Nuitka writes the standalone program to <output-dir>/extract_text_gui.dist/
 PAYLOAD_DIR="$BUILD_DIR/extract_text_gui.dist"
-if [ ! -f "$PAYLOAD_DIR/webpage-text-extractor.exe" ]; then
+if [ ! -f "$PAYLOAD_DIR/repo2txt.exe" ]; then
     echo "ERROR: Nuitka did not produce the expected executable." >&2
     exit 1
 fi
@@ -169,7 +169,7 @@ done
 cp "$ICON_ICO" "$STAGE_DIR/" 2>/dev/null || true
 
 echo "==> Building the portable ZIP"
-PORTABLE_ZIP="$DIST_DIR/webpage-text-extractor-portable.zip"
+PORTABLE_ZIP="$DIST_DIR/repo2txt-portable.zip"
 rm -f "$PORTABLE_ZIP"
 if command -v zip >/dev/null 2>&1; then
     (cd "$BUILD_DIR" && zip -q -r -9 "$PORTABLE_ZIP" "$APP_DIR_NAME")
@@ -191,6 +191,6 @@ fi
 echo
 echo "Done: $PORTABLE_ZIP"
 echo
-echo "Unpack it anywhere and run webpage-text-extractor.exe inside."
-echo "It creates webpage-text-extractor.ini next to itself, in the folder"
+echo "Unpack it anywhere and run repo2txt.exe inside."
+echo "It creates repo2txt.ini next to itself, in the folder"
 echo "where you unpacked it."

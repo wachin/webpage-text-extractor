@@ -1,12 +1,12 @@
 > **🇬🇧 Versión en inglés:** [README.md](README.md) — English version of this document.
 
-# webpage-text-extractor
+# repo2txt
 
 <p align="center">
-  <img src="images/01-webpage-text-extractor.png" width="180" alt="Icono de Webpage Text Extractor">
+  <img src="images/01-repo2txt.png" width="180" alt="Icono de repo2txt">
 </p>
 
-**Extrae todo el texto de una carpeta — como una página web guardada con `Ctrl + S` en Chrome — y lo concatena en un único archivo `.txt` listo para enviar a un agente de IA.**
+**Convierte un repositorio de GitHub (o una página web guardada con `Ctrl + S` en Chrome) en un único archivo `.txt` limpio, listo para enviar a un agente de IA.**
 
 [![Python](https://img.shields.io/badge/Python-3.6%2B-blue.svg)](https://www.python.org/)
 [![Licencia: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
@@ -58,8 +58,8 @@ python3 --version
 ## Instalación
 
 ```bash
-git clone https://github.com/wachin/webpage-text-extractor.git
-cd webpage-text-extractor
+git clone https://github.com/wachin/repo2txt.git
+cd repo2txt
 ```
 
 No hay nada más que instalar.
@@ -153,7 +153,7 @@ español.
 - **Configuración que acompaña al programa**: ejecutado desde su propia carpeta, guarda los ajustes en la carpeta de configuración del sistema operativo; copiado a cualquier otra carpeta, crea un `.ini` portable junto al script (ver [Dónde se guarda la configuración](#dónde-se-guarda-la-configuración)).
 - **Sección "Source and destination tree"**: debajo de *Source and destination*, cuatro selectores de carpeta de entrada (*Input folder*) con su botón *Browse…*; el contenido de esas carpetas se escribe al **principio del archivo `.txt` de salida** como el comando `tree` (solo nombres), y los archivos dentro de esas carpetas **no se extraen** — solo aparecen sus nombres en el listado.
 
-El icono del programa es [`icons/webpage-text-extractor.svg`](icons/webpage-text-extractor.svg), un SVG sencillo (sin filtros ni efectos raster) que puedes editar con [Inkscape](https://inkscape.org/).
+El icono del programa es [`icons/repo2txt.svg`](icons/repo2txt.svg), un SVG sencillo (sin filtros ni efectos raster) que puedes editar con [Inkscape](https://inkscape.org/).
 
 ### Captura de pantalla
 
@@ -170,17 +170,17 @@ archivos de desarrollo. **Dónde los guarda depende de cómo se ejecute:**
 | Cómo se ejecuta | Archivo de configuración |
 |---|---|
 | `python extract_text_gui.py` desde su propia carpeta del repositorio | Carpeta de configuración del sistema |
-| `python extract_text_gui.py` copiado a otra carpeta (portable) | `webpage-text-extractor.ini` **junto al script** |
-| `.exe` portable creado con Nuitka | `webpage-text-extractor.ini` **junto al .exe** |
-| AppImage portable | `webpage-text-extractor.ini` **junto al .AppImage** |
+| `python extract_text_gui.py` copiado a otra carpeta (portable) | `repo2txt.ini` **junto al script** |
+| `.exe` portable creado con Nuitka | `repo2txt.ini` **junto al .exe** |
+| AppImage portable | `repo2txt.ini` **junto al .AppImage** |
 
 La carpeta del sistema operativo es:
 
 | Sistema | Ruta |
 |---|---|
-| Windows | `%LOCALAPPDATA%\wachin\webpage-text-extractor\webpage-text-extractor.ini` |
-| Linux | `~/.config/wachin/webpage-text-extractor/webpage-text-extractor.ini` |
-| macOS | `~/Library/Preferences/webpage-text-extractor.ini` |
+| Windows | `%LOCALAPPDATA%\wachin\repo2txt\repo2txt.ini` |
+| Linux | `~/.config/wachin/repo2txt/repo2txt.ini` |
+| macOS | `~/Library/Preferences/repo2txt.ini` |
 
 Al ejecutar el script directamente, se considera que estás en el repositorio
 original si junto al script existe alguno de estos marcadores:
@@ -212,8 +212,8 @@ pip install -r requirements-build.txt
 bash tools/build_windows.sh
 ```
 
-El script produce `dist/webpage-text-extractor-portable.zip`. Descomprímelo
-donde quieras y ejecuta el `webpage-text-extractor.exe` de dentro; crea su
+El script produce `dist/repo2txt-portable.zip`. Descomprímelo
+donde quieras y ejecuta el `repo2txt.exe` de dentro; crea su
 `.ini` a su lado, en la carpeta donde lo hayas descomprimido.
 
 **Linux — un AppImage único**
@@ -224,7 +224,7 @@ pip install -r requirements-build.txt
 bash tools/build_appimage.sh
 ```
 
-El resultado es `dist/webpage-text-extractor-x86_64.AppImage`: un solo archivo
+El resultado es `dist/repo2txt-x86_64.AppImage`: un solo archivo
 que lleva dentro Python, PyQt6, el icono y las traducciones. Cópialo a
 cualquier carpeta, dale permiso de ejecución (`chmod +x`) y ejecútalo. Crea su
 `.ini` a su lado.
@@ -296,8 +296,8 @@ máquinas de GitHub y, al terminar, los archivos quedan disponibles en
 
 | Artefacto | Archivos dentro |
 |---|---|
-| `webpage-text-extractor-windows` | `webpage-text-extractor-portable.zip`, `SHA256SUMS.txt` |
-| `webpage-text-extractor-linux` | `webpage-text-extractor-x86_64.AppImage`, `SHA256SUMS.txt` |
+| `repo2txt-windows` | `repo2txt-portable.zip`, `SHA256SUMS.txt` |
+| `repo2txt-linux` | `repo2txt-x86_64.AppImage`, `SHA256SUMS.txt` |
 
 El flujo de trabajo no solo compila: **prueba los artefactos**. El ZIP se
 descomprime en una carpeta limpia y el programa se arranca desde allí para
@@ -325,11 +325,11 @@ Para ver exactamente qué archivo se está usando, ejecuta el programa con
 `WTE_DEBUG=1`:
 
 ```bash
-WTE_DEBUG=1 ./webpage-text-extractor-x86_64.AppImage
+WTE_DEBUG=1 ./repo2txt-x86_64.AppImage
 ```
 
 ```powershell
-$env:WTE_DEBUG = "1"; .\webpage-text-extractor.exe
+$env:WTE_DEBUG = "1"; .\repo2txt.exe
 ```
 
 Muestra `frozen`, `app_dir` y la ruta de configuración, y luego sigue
@@ -348,7 +348,7 @@ python tools/make_icons.py
 ### Traducir la interfaz
 
 Las cadenas de la interfaz se extraen de `extract_text_gui.py` en el archivo base
-`translations/webpage-text-extractor.ts` y se traducen para las 16 configuraciones
+`translations/repo2txt.ts` y se traducen para las 16 configuraciones
 regionales admitidas:
 
 `en_US` (idioma fuente), `es_ES`, `de_DE`, `fr_FR`, `fr_CA`, `id_ID`, `ja_JP`,
@@ -372,12 +372,12 @@ Cuando cambien las cadenas de la interfaz, actualiza primero el `.ts` base para
 que los mensajes nuevos existan en todos los idiomas:
 
 ```bash
-pylupdate6 --no-obsolete extract_text_gui.py --ts translations/webpage-text-extractor.ts
+pylupdate6 --no-obsolete extract_text_gui.py --ts translations/repo2txt.ts
 python3 translations/generate_translations.py --compile
 ```
 
-Coloca (o regenera) el archivo `webpage-text-extractor_<locale>.qm` resultante
-(por ejemplo `webpage-text-extractor_es.qm`) en la carpeta `translations/` y el
+Coloca (o regenera) el archivo `repo2txt_<locale>.qm` resultante
+(por ejemplo `repo2txt_es.qm`) en la carpeta `translations/` y el
 programa lo cargará automáticamente al iniciar. El cargador también recurre a la
 variante solo-idioma (por ejemplo `es` para `es_EC`) y a cualquier variante
 regional del mismo idioma.

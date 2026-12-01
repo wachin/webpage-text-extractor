@@ -22,4 +22,4 @@ export QT_QPA_PLATFORM_PLUGIN_PATH="$HERE/usr/plugins/platforms:${QT_QPA_PLATFOR
 export XDG_DATA_DIRS="$HERE/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 export GSETTINGS_BACKEND="${GSETTINGS_BACKEND:-memory}"
 
-exec "$HERE/usr/bin/webpage-text-extractor" "$@"
+exec "$HERE/usr/bin/repo2txt" "$@"

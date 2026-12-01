@@ -11,7 +11,7 @@
 # the interface translations. The user copies it to any folder, makes it
 # executable and runs it from there.
 #
-# The program writes its configuration file (webpage-text-extractor.ini)
+# The program writes its configuration file (repo2txt.ini)
 # next to the .AppImage file, in the folder where the user put it, so the
 # preferences travel with the file.
 #
@@ -36,8 +36,8 @@ DIST_DIR="$REPO_ROOT/dist"
 BUILD_DIR="$REPO_ROOT/build/appimage"
 NUITKA_DIR="$BUILD_DIR/nuitka"
 APPDIR="$BUILD_DIR/AppDir"
-APP_NAME="webpage-text-extractor"
-ICON_256="$REPO_ROOT/icons/png/webpage-text-extractor_256.png"
+APP_NAME="repo2txt"
+ICON_256="$REPO_ROOT/icons/png/repo2txt_256.png"
 APPIMAGETOOL_FILE="$DIST_DIR/$APP_NAME-x86_64.AppImage"
 
 command -v "$PYTHON" >/dev/null 2>&1 || {
@@ -73,7 +73,7 @@ echo "==> Compiling the GUI with Nuitka (this takes a few minutes)"
     --standalone \
     --assume-yes-for-downloads \
     --enable-plugin=pyqt6 \
-    --include-data-file="$ICON_256=icons/png/webpage-text-extractor_256.png" \
+    --include-data-file="$ICON_256=icons/png/repo2txt_256.png" \
     --include-data-dir="$REPO_ROOT/translations=translations" \
     --output-dir="$NUITKA_DIR" \
     --output-filename="$APP_NAME" \
@@ -96,7 +96,7 @@ cp "$REPO_ROOT/packaging/appimage/$APP_NAME.desktop" \
 cp "$REPO_ROOT/packaging/appimage/$APP_NAME.desktop" "$APPDIR/$APP_NAME.desktop"
 
 cp "$ICON_256" "$APPDIR/usr/share/icons/hicolor/256x256/apps/$APP_NAME.png"
-cp "$REPO_ROOT/icons/webpage-text-extractor.svg" \
+cp "$REPO_ROOT/icons/repo2txt.svg" \
    "$APPDIR/usr/share/icons/hicolor/scalable/apps/$APP_NAME.svg"
 cp "$ICON_256" "$APPDIR/$APP_NAME.png"
 cp "$ICON_256" "$APPDIR/.DirIcon"
@@ -115,4 +115,4 @@ chmod +x "$APPIMAGETOOL_FILE"
 echo
 echo "Done: $APPIMAGETOOL_FILE"
 echo "Copy it anywhere, make it executable (chmod +x) and run it."
-echo "It creates webpage-text-extractor.ini next to itself."
+echo "It creates repo2txt.ini next to itself."

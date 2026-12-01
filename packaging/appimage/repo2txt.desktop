@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=repo2txt
+Comment=Extract all the text from a folder into a single .txt file for AI agents
+Exec=repo2txt
+Icon=repo2txt
+Terminal=false
+Categories=Utility;Development;TextTools;
+Keywords=text;extract;ai;agent;markdown;html;
+StartupWMClass=repo2txt

@@ -1,8 +1,8 @@
 > **🇪🇸 Spanish version available:** [README_ES.md](README_ES.md) — Versión en español para público de habla hispana.
 
-# webpage-text-extractor
+# repo2txt
 
-**Extract all text from a folder — like a web page saved with `Ctrl + S` in Chrome or from a git repo — and concatenate it into a single `.txt` file ready to send to an AI agent.**
+**Turn a GitHub repo (or a web page saved with `Ctrl + S` in Chrome) into one clean `.txt` file ready to send to an AI agent.**
 
 [![Python](https://img.shields.io/badge/Python-3.6%2B-blue.svg)](https://www.python.org/)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
@@ -52,8 +52,8 @@ python3 --version
 ## Installation
 
 ```bash
-git clone https://github.com/wachin/webpage-text-extractor.git
-cd webpage-text-extractor
+git clone https://github.com/wachin/repo2txt.git
+cd repo2txt
 ```
 
 Nothing else to install.
@@ -66,7 +66,7 @@ added to the system `PATH`.
 1. Open **PowerShell** in the project folder:
 
    ```powershell
-   cd "C:\path\to\webpage-text-extractor"
+   cd "C:\path\to\repo2txt"
    ```
 
 2. Check that Python is available:
@@ -115,11 +115,11 @@ added to the system `PATH`.
 2. Enter the path to `pythonw.exe` followed by the script path, for example:
 
    ```text
-   C:\Users\<you>\AppData\Local\Programs\Python\Python312\pythonw.exe "C:\path\to\webpage-text-extractor\extract_text_gui.py"
+   C:\Users\<you>\AppData\Local\Programs\Python\Python312\pythonw.exe "C:\path\to\repo2txt\extract_text_gui.py"
    ```
 
 3. Set **Start in** to the project folder and name the shortcut
-   **Webpage Text Extractor**.
+   **repo2txt**.
 
 ### Troubleshooting
 
@@ -182,7 +182,7 @@ Only the current terminal session is affected. In PowerShell, run
 `Remove-Item Env:LANG` to restore the previous language. The same approach works
 with any available locale, for example `es_ES.UTF-8` for Spanish.
 
-![](images/01-webpage-text-extractor.png)
+![](images/01-repo2txt.png)
 
 
 ### Features
@@ -220,7 +220,7 @@ with any available locale, for example `es_ES.UTF-8` for Spanish.
 - **Settings that follow the script**: run from its own repository folder, the GUI saves its configuration in the operating system's per-user folder; copied to any other folder, it creates a portable `.ini` file next to the script (see [Where the settings are stored](#where-the-settings-are-stored)).
 - **Source and destination tree**: below *Source and destination*, four *Input folder* selectors with their *Browse…* button; the contents of those folders are written at the **beginning of the output `.txt`** like the `tree` command (names only), and the files inside those folders are **not extracted** — only their names appear in the listing.
 
-The program icon is [`icons/webpage-text-extractor.svg`](icons/webpage-text-extractor.svg), a plain SVG (no filters or raster effects) that you can edit with [Inkscape](https://inkscape.org/).
+The program icon is [`icons/repo2txt.svg`](icons/repo2txt.svg), a plain SVG (no filters or raster effects) that you can edit with [Inkscape](https://inkscape.org/).
 
 ### Screenshot
 
@@ -237,17 +237,17 @@ exclusions, the extension-filter rules and the development-files list.
 | How the program is run | Settings file |
 |---|---|
 | `python extract_text_gui.py` from its own repository folder | Operating system configuration folder |
-| `python extract_text_gui.py` copied to any other folder (portable use) | `webpage-text-extractor.ini` **next to the script** |
-| Portable `.exe` built with Nuitka | `webpage-text-extractor.ini` **next to the .exe** |
-| Portable AppImage | `webpage-text-extractor.ini` **next to the .AppImage** |
+| `python extract_text_gui.py` copied to any other folder (portable use) | `repo2txt.ini` **next to the script** |
+| Portable `.exe` built with Nuitka | `repo2txt.ini` **next to the .exe** |
+| Portable AppImage | `repo2txt.ini` **next to the .AppImage** |
 
 The operating system folder is:
 
 | System | Path |
 |---|---|
-| Windows | `%LOCALAPPDATA%\wachin\webpage-text-extractor\webpage-text-extractor.ini` |
-| Linux | `~/.config/wachin/webpage-text-extractor/webpage-text-extractor.ini` |
-| macOS | `~/Library/Preferences/webpage-text-extractor.ini` |
+| Windows | `%LOCALAPPDATA%\wachin\repo2txt\repo2txt.ini` |
+| Linux | `~/.config/wachin/repo2txt/repo2txt.ini` |
+| macOS | `~/Library/Preferences/repo2txt.ini` |
 
 For a plain `extract_text_gui.py`, the folder is treated as the original
 repository when one of these markers is found next to the script:
@@ -281,8 +281,8 @@ pip install -r requirements-build.txt
 bash tools/build_windows.sh
 ```
 
-The script produces `dist/webpage-text-extractor-portable.zip`. Unpack it
-anywhere and run `webpage-text-extractor.exe` inside; it creates its `.ini`
+The script produces `dist/repo2txt-portable.zip`. Unpack it
+anywhere and run `repo2txt.exe` inside; it creates its `.ini`
 next to itself, in the folder where you unpacked it.
 
 **Linux — single AppImage**
@@ -293,7 +293,7 @@ pip install -r requirements-build.txt
 bash tools/build_appimage.sh
 ```
 
-The result is `dist/webpage-text-extractor-x86_64.AppImage`: one file that
+The result is `dist/repo2txt-x86_64.AppImage`: one file that
 carries Python, PyQt6, the icon and the translations. Copy it to any folder,
 `chmod +x` it and run it. It creates its `.ini` next to itself.
 
@@ -361,8 +361,8 @@ they finish, the files are available under **Artifacts** of that run:
 
 | Artifact | Files inside |
 |---|---|
-| `webpage-text-extractor-windows` | `webpage-text-extractor-portable.zip`, `SHA256SUMS.txt` |
-| `webpage-text-extractor-linux` | `webpage-text-extractor-x86_64.AppImage`, `SHA256SUMS.txt` |
+| `repo2txt-windows` | `repo2txt-portable.zip`, `SHA256SUMS.txt` |
+| `repo2txt-linux` | `repo2txt-x86_64.AppImage`, `SHA256SUMS.txt` |
 
 The workflow does not just build — it **tests the artifacts**: the ZIP is
 unpacked in a clean folder and the program is started from there to confirm
@@ -388,11 +388,11 @@ startup, so it survives a crash or a forced kill. To see exactly which
 file is in use, run the program with `WTE_DEBUG=1`:
 
 ```bash
-WTE_DEBUG=1 ./webpage-text-extractor-x86_64.AppImage
+WTE_DEBUG=1 ./repo2txt-x86_64.AppImage
 ```
 
 ```powershell
-$env:WTE_DEBUG = "1"; .\webpage-text-extractor.exe
+$env:WTE_DEBUG = "1"; .\repo2txt.exe
 ```
 
 It prints `frozen`, `app_dir` and the settings path, then keeps running
@@ -411,7 +411,7 @@ python tools/make_icons.py
 ### Translating the interface
 
 Interface strings are extracted from `extract_text_gui.py` into the base
-`translations/webpage-text-extractor.ts` and translated for the 16 supported
+`translations/repo2txt.ts` and translated for the 16 supported
 locales:
 
 `en_US` (source language), `es_ES`, `de_DE`, `fr_FR`, `fr_CA`, `id_ID`,
@@ -464,10 +464,10 @@ py -m pip install pyqt6-tools
 
 REM 1. Refresh the base .ts with the strings currently used by the GUI.
 REM    pylupdate6 is an executable in Scripts\; "py -m pylupdate6" does not work.
-pylupdate6 --no-obsolete extract_text_gui.py --ts translations\webpage-text-extractor.ts
+pylupdate6 --no-obsolete extract_text_gui.py --ts translations\repo2txt.ts
 
 REM 2. Add the translations. Edit TRANSLATIONS in translations\generate_translations.py.
-REM    Do not edit translations\<locale>\webpage-text-extractor.ts by hand:
+REM    Do not edit translations\<locale>\repo2txt.ts by hand:
 REM    the generator overwrites those files from the base .ts on every run.
 
 REM 3. Regenerate every locale .ts and compile the .qm files with lrelease.
@@ -484,8 +484,8 @@ On Linux/macOS the same steps use `python3` and `pylupdate6` without the
 `.exe`, and `lrelease` may come from the system Qt package instead of
 `pyqt6-tools`.
 
-Place (or regenerate) the resulting `webpage-text-extractor_<locale>.qm`
-file (for example `webpage-text-extractor_es.qm`) in the `translations/`
+Place (or regenerate) the resulting `repo2txt_<locale>.qm`
+file (for example `repo2txt_es.qm`) in the `translations/`
 folder and the program will load it automatically at startup. The loader also
 falls back to the language-only variant (for example `es` matches `es_EC`)
 and to any regional variant of the same language.

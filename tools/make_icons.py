@@ -2,12 +2,12 @@
 """
 make_icons.py — Generate the raster icons used by the portable packages.
 
-The source of truth is ``icons/webpage-text-extractor.svg``. This script reads
+The source of truth is ``icons/repo2txt.svg``. This script reads
 it with Qt (no external tool needed) and writes:
 
-* ``icons/png/webpage-text-extractor_{16,24,32,48,64,128,256,512}.png``
+* ``icons/png/repo2txt_{16,24,32,48,64,128,256,512}.png``
   used by the AppImage (``.DirIcon``, hicolor icon themes).
-* ``icons/ico/webpage-text-extractor.ico``
+* ``icons/ico/repo2txt.ico``
   a multi-resolution Windows icon used by Nuitka (``--windows-icon-from-ico``).
 
 Run it from the repository root::
@@ -28,9 +28,9 @@ from PyQt6.QtGui import QGuiApplication, QImage, QPainter
 from PyQt6.QtSvg import QSvgRenderer
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SVG_PATH = REPO_ROOT / "icons" / "webpage-text-extractor.svg"
+SVG_PATH = REPO_ROOT / "icons" / "repo2txt.svg"
 PNG_DIR = REPO_ROOT / "icons" / "png"
-ICO_PATH = REPO_ROOT / "icons" / "ico" / "webpage-text-extractor.ico"
+ICO_PATH = REPO_ROOT / "icons" / "ico" / "repo2txt.ico"
 
 PNG_SIZES = (16, 24, 32, 48, 64, 128, 256, 512)
 ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
@@ -55,7 +55,7 @@ def write_pngs() -> None:
     PNG_DIR.mkdir(parents=True, exist_ok=True)
     for size in PNG_SIZES:
         image = render(size, QImage.Format.Format_ARGB32)
-        target = PNG_DIR / f"webpage-text-extractor_{size}.png"
+        target = PNG_DIR / f"repo2txt_{size}.png"
         if not image.save(str(target), "PNG"):
             raise SystemExit(f"Cannot write {target}")
         print(f"wrote {target.relative_to(REPO_ROOT)}")

@@ -636,7 +636,7 @@ def _make_home(folder: Path) -> None:
 
 
 def test_home_install_detection(tmp_path: Path) -> None:
-    home = tmp_path / "webpage-text-extractor"
+    home = tmp_path / "repo2txt"
     home.mkdir()
     portable = tmp_path / "usb"
     portable.mkdir()
@@ -658,11 +658,11 @@ def test_portable_settings_live_next_to_the_script(tmp_path: Path) -> None:
     path = extract_text_gui.settings_path(tmp_path)
 
     assert path == tmp_path / extract_text_gui.SETTINGS_FILE_NAME
-    assert path.name == "webpage-text-extractor.ini"
+    assert path.name == "repo2txt.ini"
 
 
 def test_home_install_settings_leave_the_project_folder(tmp_path: Path) -> None:
-    home = tmp_path / "webpage-text-extractor"
+    home = tmp_path / "repo2txt"
     home.mkdir()
     _make_home(home)
 
@@ -693,6 +693,59 @@ def test_create_settings_builds_missing_folders(tmp_path: Path) -> None:
     assert (target / extract_text_gui.SETTINGS_FILE_NAME).is_file()
 
 
+def test_legacy_portable_ini_is_copied_once(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """An existing portable .ini must survive the rename."""
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    old = tmp_path / "webpage-text-extractor.ini"
+    old.write_text("[ui]\ntheme/dark=true\n", encoding="utf-8")
+    new = tmp_path / "repo2txt.ini"
+
+    assert extract_text_gui.migrate_legacy_settings(tmp_path)
+    assert new.is_file()
+    assert new.read_text(encoding="utf-8") == old.read_text(encoding="utf-8")
+    assert old.is_file()  # non-destructive
+
+    # A second run must not overwrite settings the user changed meanwhile.
+    new.write_text("[ui]\ntest=keep me\n", encoding="utf-8")
+    assert not extract_text_gui.migrate_legacy_settings(tmp_path)
+    assert "test=keep me" in new.read_text(encoding="utf-8")
+
+
+def test_legacy_home_ini_is_copied_to_the_new_config_folder(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """The OS-config case must migrate too, not just portable installs."""
+    home = tmp_path / "repo2txt"
+    home.mkdir()
+    _make_home(home)
+    config = tmp_path / "config"
+    old_dir = config / "wachin" / "webpage-text-extractor"
+    new_dir = config / "wachin" / "repo2txt"
+    old_dir.mkdir(parents=True)
+    old = old_dir / "webpage-text-extractor.ini"
+    old.write_text("[ui]\ntheme/dark=true\n", encoding="utf-8")
+
+    # Force the Windows-style layout on every platform so the test is
+    # deterministic and does not depend on what Qt returns for this app.
+    monkeypatch.setattr(extract_text_gui.sys, "platform", "win32", raising=False)
+    monkeypatch.setenv("LOCALAPPDATA", str(config))
+    monkeypatch.setenv("APPDATA", str(config))
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    monkeypatch.setattr(
+        extract_text_gui.QStandardPaths,
+        "writableLocation",
+        lambda *args, **kwargs: str(config),
+    )
+
+    assert extract_text_gui.settings_path(home) == new_dir / "repo2txt.ini"
+    assert extract_text_gui.migrate_legacy_settings(home)
+    assert (new_dir / "repo2txt.ini").read_text(
+        encoding="utf-8"
+    ) == old.read_text(encoding="utf-8")
+
+
 # ---------------------------------------------------------------------------
 # Compiled binaries (Nuitka .exe, AppImage) are always portable
 # ---------------------------------------------------------------------------
@@ -700,7 +753,7 @@ def test_create_settings_builds_missing_folders(tmp_path: Path) -> None:
 
 def test_frozen_binary_is_always_portable(tmp_path: Path) -> None:
     """A compiled .exe copied anywhere stores its settings next to itself."""
-    home = tmp_path / "webpage-text-extractor"
+    home = tmp_path / "repo2txt"
     home.mkdir()
     _make_home(home)
 
@@ -708,7 +761,7 @@ def test_frozen_binary_is_always_portable(tmp_path: Path) -> None:
     original_argv = list(extract_text_gui.sys.argv)
     try:
         extract_text_gui.sys.frozen = True
-        extract_text_gui.sys.argv = [str(tmp_path / "webpage-text-extractor.exe")]
+        extract_text_gui.sys.argv = [str(tmp_path / "repo2txt.exe")]
         assert not extract_text_gui.is_home_install(home)
         assert extract_text_gui.settings_path(home).parent == home
     finally:
@@ -721,7 +774,7 @@ def test_frozen_binary_is_always_portable(tmp_path: Path) -> None:
 
 def test_appimage_settings_land_next_to_the_appimage(tmp_path: Path) -> None:
     """The AppImage is mounted in /tmp: the .ini goes next to the .AppImage."""
-    launcher = tmp_path / "webpage-text-extractor-x86_64.AppImage"
+    launcher = tmp_path / "repo2txt-x86_64.AppImage"
     launcher.write_bytes(b"#!/bin/sh\n")
 
     original_frozen = getattr(extract_text_gui.sys, "frozen", False)
@@ -729,7 +782,7 @@ def test_appimage_settings_land_next_to_the_appimage(tmp_path: Path) -> None:
     original_env = extract_text_gui.os.environ.get("APPIMAGE")
     try:
         extract_text_gui.sys.frozen = True
-        extract_text_gui.sys.argv = ["/tmp/.mount_xyz/usr/bin/webpage-text-extractor"]
+        extract_text_gui.sys.argv = ["/tmp/.mount_xyz/usr/bin/repo2txt"]
         extract_text_gui.os.environ["APPIMAGE"] = str(launcher)
         assert extract_text_gui.is_appimage()
         path = extract_text_gui.settings_path()
@@ -788,9 +841,9 @@ def test_nuitka_build_stores_settings_next_to_the_exe(
     tmp_path: Path, monkeypatch
 ) -> None:
     """sys.executable points into the temp unpack dir; argv[0] does not."""
-    exe = tmp_path / "webpage-text-extractor.exe"
+    exe = tmp_path / "repo2txt.exe"
     exe.write_bytes(b"MZ")
-    unpacked = tmp_path / "onefile_123_tmp" / "webpage-text-extractor.exe"
+    unpacked = tmp_path / "onefile_123_tmp" / "repo2txt.exe"
     unpacked.parent.mkdir()
     unpacked.write_bytes(b"MZ")
 
@@ -811,14 +864,14 @@ def test_appimage_launch_folder_is_the_appimage_folder(
     tmp_path: Path, monkeypatch
 ) -> None:
     """app_dir() must report the folder of the .AppImage, not the mount."""
-    launcher = tmp_path / "webpage-text-extractor-x86_64.AppImage"
+    launcher = tmp_path / "repo2txt-x86_64.AppImage"
     launcher.write_bytes(b"#!/bin/sh\n")
     mount = tmp_path / ".mount_abc" / "usr" / "bin"
     mount.mkdir(parents=True)
     monkeypatch.setitem(extract_text_gui.__dict__, "__compiled__", object())
     monkeypatch.setenv("APPIMAGE", str(launcher))
     monkeypatch.setattr(
-        extract_text_gui.sys, "argv", [str(mount / "webpage-text-extractor")]
+        extract_text_gui.sys, "argv", [str(mount / "repo2txt")]
     )
 
     assert extract_text_gui.app_dir() == tmp_path
@@ -833,7 +886,7 @@ def test_app_icon_is_found_in_the_repository() -> None:
     assert app is not None
 
     path = extract_text_gui.resource_path(
-        "icons/png/webpage-text-extractor_256.png"
+        "icons/png/repo2txt_256.png"
     )
     assert path is not None and path.is_file()
 
@@ -846,13 +899,13 @@ def test_app_icon_is_found_in_the_repository() -> None:
     assert image.height() == 256
 
     # The SVG used by the About dialog must be there as well.
-    svg = extract_text_gui.resource_path("icons/webpage-text-extractor.svg")
+    svg = extract_text_gui.resource_path("icons/repo2txt.svg")
     assert svg is not None and svg.is_file()
 
 
 def test_resource_path_finds_the_translations() -> None:
     path = extract_text_gui.resource_path(
-        "translations/webpage-text-extractor_es_ES.qm"
+        "translations/repo2txt_es_ES.qm"
     )
     assert path is not None
     assert path.is_file()
@@ -915,7 +968,7 @@ def test_appimage_build_does_not_use_onefile() -> None:
 def test_windows_build_produces_a_portable_zip() -> None:
     """The portable form is a ZIP: a ZIP is not scored as an executable."""
     script = (REPO_ROOT / "tools" / "build_windows.sh").read_text(encoding="utf-8")
-    assert "webpage-text-extractor-portable.zip" in script
+    assert "repo2txt-portable.zip" in script
 
 
 def test_version_file_matches_the_application_version() -> None:
@@ -962,7 +1015,7 @@ def test_ci_builds_the_portable_zip_and_records_the_checksums() -> None:
     workflow = (REPO_ROOT / ".github" / "workflows" / "build.yml").read_text(
         encoding="utf-8"
     )
-    assert "webpage-text-extractor-portable.zip" in workflow
+    assert "repo2txt-portable.zip" in workflow
     assert "SHA256SUMS.txt" in workflow
     assert "sha256sum" in workflow
     # The artifact is tested, not just built.

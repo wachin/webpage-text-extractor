@@ -7,6 +7,7 @@ that switching the locale makes translated UI strings appear.
 """
 
 import os
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -17,7 +18,7 @@ from PyQt6.QtCore import QTranslator  # noqa: E402
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TRANSLATIONS_DIR = REPO_ROOT / "translations"
 
-APP_ID = "webpage-text-extractor"
+APP_ID = "repo2txt"
 
 LOCALES = [
     "es_ES", "de_DE", "fr_FR", "fr_CA",
@@ -71,3 +72,39 @@ def test_translated_strings_match(
     assert got == expected, (
         f"{locale}: {context}/{source!r} -> {got!r} (expected {expected!r})"
     )
+
+
+EXTENSION_FILTER_LABELS = (
+    "Extension filter",
+    "Extract content",
+    "Mention only (path)",
+    "Ignore completely",
+)
+
+
+@pytest.mark.parametrize("locale", LOCALES)
+@pytest.mark.parametrize("source", EXTENSION_FILTER_LABELS)
+def test_extension_filter_labels_are_translated(
+    locale: str, source: str
+) -> None:
+    """Every locale must localize the tab and its three action options."""
+    got = _load_translator(locale).translate("MainWindow", source)
+    assert got and got != source, (
+        f"{locale}: MainWindow/{source!r} -> {got!r} (not translated)"
+    )
+
+
+def test_no_unfinished_messages_in_locale_catalogs() -> None:
+    """The base .ts ships unfinished; the generated locale .ts files must not."""
+    for locale in LOCALES:
+        ts_path = TRANSLATIONS_DIR / locale / "repo2txt.ts"
+        root = ET.parse(ts_path).getroot()
+        unfinished = [
+            (message.findtext("source"), translation.get("type"))
+            for message in root.iter("message")
+            for translation in [message.find("translation")]
+            if translation is None
+            or translation.get("type") == "unfinished"
+            or not (translation.text or "").strip()
+        ]
+        assert not unfinished, f"{locale}: unfinished messages {unfinished}"

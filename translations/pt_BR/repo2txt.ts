@@ -1,0 +1,685 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TS version="2.1">
+  <context>
+    <name>AboutWidget</name>
+    <message>
+        <location filename="..\extract_text_gui.py" line="887" />
+        <source>Extracts the content of every text file in a folder — for example a web page saved with Ctrl + S in Chrome — and concatenates it into a single .txt report ready to send to an AI agent.</source>
+        <translation>Extrai o conteúdo de todos os arquivos de texto em uma pasta — por exemplo, uma página da web salva com Ctrl + S no Chrome — e concatena em um único relatório .txt pronto para enviar a um agente de IA.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="895" />
+        <source>Copyright:</source>
+        <translation>Direitos autorais:</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="897" />
+        <source>Email:</source>
+        <translation>E-mail:</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="900" />
+        <source>License:</source>
+        <translation>Licença:</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="902" />
+        <source>Website:</source>
+        <translation>Website:</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="905" />
+        <source>Technologies used:</source>
+        <translation>Tecnologias usadas:</translation>
+    </message>
+</context><context>
+    <name>ExtractionWorker</name>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1131" />
+        <source>[cannot read this folder]</source>
+        <translation>[não é possível ler esta pasta]</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1155" />
+        <source>… (listing truncated)</source>
+        <translation>… (listagem truncada)</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1166" />
+        <source>Extraction failed: {error}</source>
+        <translation>Falha na extração: {error}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1173" />
+        <source>The input folder does not exist: {path}</source>
+        <translation>A pasta de entrada não existe: {path}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1221" />
+        <source>[tree folder — contents not extracted] {path}</source>
+        <translation>[pasta da árvore — conteúdo não extraído] {path}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1227" />
+        <source>[excluded directory] {path}</source>
+        <translation>[diretório excluído] {path}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1234" />
+        <source>[skipped, development folder] {path}</source>
+        <translation>[ignorado, pasta de desenvolvimento] {path}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1253" />
+        <source>[excluded] {path}</source>
+        <translation>[excluído] {path}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1258" />
+        <source>[skipped, development file] {path}</source>
+        <translation>[ignorado, arquivo de desenvolvimento] {path}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1267" />
+        <source>[ignored by extension filter] {path}</source>
+        <translation>[ignorado pelo filtro de extensão] {path}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1275" />
+        <source>[mentioned only] {path}</source>
+        <translation>[apenas mencionado] {path}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1288" />
+        <source>[text] {path}</source>
+        <translation>[texto] {path}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1297" />
+        <source>[error] {path}: {error}</source>
+        <translation>[erro] {path}: {error}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1305" />
+        <source>[skipped, not text] {path}</source>
+        <translation>[ignorado, não é texto] {path}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1317" />
+        <source>Extraction cancelled. The partial report was kept at {path}</source>
+        <translation>Extração cancelada. O relatório parcial foi mantido em {path}.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1326" />
+        <source>Extraction completed: {text} text files, {binary} non-text/skipped, {excluded} excluded. Report saved to {path}</source>
+        <translation>Extração concluída: {text} arquivos de texto, {binary} não-texto/ignorados, {excluded} excluídos. Relatório salvo em {path}.</translation>
+    </message>
+</context><context>
+    <name>MainWindow</name>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1431" />
+        <source>Extraction</source>
+        <translation>Extração</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1432" />
+        <source>Exclusions</source>
+        <translation>Exclusões</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1434" />
+        <source>Extension filter</source>
+        <translation>Filtro de extensão</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1437" />
+        <source>Development files</source>
+        <translation>Arquivos de desenvolvimento</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1440" />
+        <source>Ready</source>
+        <translation>Pronto</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1446" />
+        <source>Source and destination</source>
+        <translation>Origem e destino</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1455" />
+        <source>Folder to analyze</source>
+        <translation>Pasta para analisar</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1456" />
+        <source>&amp;Input folder:</source>
+        <translation>&amp;Pasta de entrada:</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1737" />
+        <location filename="..\extract_text_gui.py" line="1515" />
+        <location filename="..\extract_text_gui.py" line="1483" />
+        <location filename="..\extract_text_gui.py" line="1470" />
+        <location filename="..\extract_text_gui.py" line="1458" />
+        <source>Browse…</source>
+        <translation>Procurar…</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1467" />
+        <source>Folder for the report</source>
+        <translation>Pasta do relatório</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1468" />
+        <source>&amp;Output folder:</source>
+        <translation>&amp;Pasta de saída:</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1479" />
+        <source>Report file name, e.g. page_src.txt</source>
+        <translation>Nome do arquivo de saída, p. ex. page_src.txt</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1481" />
+        <source>Output &amp;file:</source>
+        <translation>&amp;Arquivo de saída:</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1493" />
+        <source>Source and destination tree</source>
+        <translation>Árvore de origem e destino</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1496" />
+        <source>The contents of these folders are written at the beginning of the output file, like the tree command (names only), and the files inside them are not extracted.</source>
+        <translation>O conteúdo dessas pastas é escrito no início do arquivo de saída, como o comando tree (apenas nomes), e os arquivos dentro delas não são extraídos.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1510" />
+        <source>Input folder {n}:</source>
+        <translation>Pasta de entrada {n}:</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1513" />
+        <source>Folder to list</source>
+        <translation>Pasta para listar</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1529" />
+        <source>Extract text</source>
+        <translation>Extrair texto</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1531" />
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1544" />
+        <source>Log:</source>
+        <translation>Log:</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1546" />
+        <source>Clear log</source>
+        <translation>Limpar log</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1554" />
+        <source>The execution log will be shown here.</source>
+        <translation>O log de execução será mostrado aqui.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1574" />
+        <source>Decide what happens to files by extension or by exact file name. These rules apply to the whole input folder.</source>
+        <translation>Decida o que acontece com os arquivos pela extensão ou pelo nome exato. Estas regras se aplicam a toda a pasta de entrada.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1583" />
+        <source>File extension filter</source>
+        <translation>Filtro de extensão de arquivo</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1587" />
+        <source>Rules are matched by extension or by exact file name. “Mention only” writes the path without extracting the code (useful for .svg icons, source maps or lock files); “Ignore completely” leaves the file out of the report. These rules override the built-in binary detection.</source>
+        <translation>As regras são identificadas pela extensão ou pelo nome exato do arquivo. "Mencionar apenas" grava o caminho sem extrair o código (útil para ícones .svg, mapas de origem ou arquivos de bloqueio); "Ignorar completamente" deixa o arquivo fora do relatório. Estas regras substituem a detecção integrada de arquivos binários.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1599" />
+        <source>Examples: .svg → Mention only · .map → Ignore completely · package-lock.json → Mention only</source>
+        <translation>Exemplos: .svg → Mencionar apenas · .map → Ignorar completamente · package-lock.json → Mencionar apenas</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1609" />
+        <source>Extension or file</source>
+        <translation>Extensão ou arquivo</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1609" />
+        <source>Action</source>
+        <translation>Ação</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1633" />
+        <source>Add rule</source>
+        <translation>Adicionar regra</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1635" />
+        <source>Add an empty rule and type an extension or file name</source>
+        <translation>Adicionar uma regra vazia e digitar uma extensão ou nome de arquivo</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1641" />
+        <source>Add common rules</source>
+        <translation>Adicionar regras comuns</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1644" />
+        <source>Add common web and repository rules without changing the rules that are already listed</source>
+        <translation>Adicionar regras comuns da web e de repositórios sem alterar as regras já listadas</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1962" />
+        <location filename="..\extract_text_gui.py" line="1654" />
+        <source>Remove selected</source>
+        <translation>Remover selecionados</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1660" />
+        <source>Clear all rules</source>
+        <translation>Limpar todas as regras</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1683" />
+        <source>Select up to {count} files or directories to exclude from the extraction. When a directory is excluded, everything inside it is skipped. Empty selectors are ignored.</source>
+        <translation>Selecione até {count} arquivos ou diretórios para excluir da extração. Quando um diretório é excluído, tudo dentro dele é ignorado. Seletores vazios são ignorados.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1695" />
+        <source>Show hidden files and folders</source>
+        <translation>Mostrar arquivos e pastas ocultos</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1698" />
+        <source>Reveal entries such as .git so they can be excluded</source>
+        <translation>Revelar entradas como .git para que possam ser excluídas</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1709" />
+        <source>Add multiple folders…</source>
+        <translation>Adicionar várias pastas…</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1711" />
+        <source>Select several folders at once and fill the exclusion selectors automatically</source>
+        <translation>Selecionar várias pastas de uma vez e preencher os seletores de exclusão automaticamente</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1721" />
+        <source>Files and directories to exclude</source>
+        <translation>Arquivos e diretórios para excluir</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1734" />
+        <source>Not selected</source>
+        <translation>Não selecionado</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1735" />
+        <source>Path that will be skipped in the extraction</source>
+        <translation>Caminho que será ignorado na extração</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1739" />
+        <source>Exclude a directory…</source>
+        <translation>Excluir um diretório…</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1740" />
+        <source>Exclude a file…</source>
+        <translation>Excluir um arquivo…</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1749" />
+        <source>Clear</source>
+        <translation>Limpar</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1766" />
+        <source>Clear All</source>
+        <translation>Limpar tudo</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1768" />
+        <source>Clear all selectors at once</source>
+        <translation>Limpar todos os seletores de uma vez</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1798" />
+        <source>Extension starting with a dot (.svg) or exact file name (package-lock.json)</source>
+        <translation>Extensão começando com um ponto (.svg) ou nome exato do arquivo (package-lock.json)</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1807" />
+        <source>Extract content</source>
+        <translation>Extrair conteúdo</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1808" />
+        <source>Mention only (path)</source>
+        <translation>Mencionar apenas (caminho)</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1809" />
+        <source>Ignore completely</source>
+        <translation>Ignorar completamente</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1812" />
+        <source>What to do with matching files</source>
+        <translation>O que fazer com os arquivos correspondentes</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1876" />
+        <source>Folders and files that belong to a repository's tooling rather than to the project itself. They are matched by name, so nothing has to be selected by hand, and they are skipped wherever they appear in the tree.</source>
+        <translation>Pastas e arquivos que pertencem às ferramentas de um repositório e não ao projeto em si. São reconhecidos pelo nome, então não é preciso selecionar nada manualmente, e são ignorados em qualquer ponto da árvore.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1887" />
+        <source>Skip development files and folders</source>
+        <translation>Ignorar arquivos e pastas de desenvolvimento</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1890" />
+        <source>When checked, the names below are left out of the report. Uncheck it to extract everything again.</source>
+        <translation>Quando marcado, os nomes abaixo ficam fora do relatório. Desmarque para extrair tudo novamente.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1903" />
+        <source>Folders and files to skip</source>
+        <translation>Pastas e arquivos a ignorar</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1907" />
+        <source>Each entry is skipped together with everything inside it. The directory tree of the report is still written; only the content of these entries is left out.</source>
+        <translation>Cada entrada é ignorada junto com tudo o que contém. A árvore de diretórios do relatório continua sendo escrita; apenas o conteúdo dessas entradas fica de fora.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1918" />
+        <source>Name</source>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1918" />
+        <source>Kind</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1942" />
+        <source>Add entry</source>
+        <translation>Adicionar entrada</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1944" />
+        <source>Add an empty entry and type a folder or file name</source>
+        <translation>Adicione uma entrada vazia e digite um nome de pasta ou arquivo</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1950" />
+        <source>Restore default list</source>
+        <translation>Restaurar lista padrão</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1953" />
+        <source>Replace the list with the default development entries</source>
+        <translation>Substituir a lista pelas entradas de desenvolvimento padrão</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1968" />
+        <source>Clear all</source>
+        <translation>Limpar tudo</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="1992" />
+        <source>Folder or file name, matched where it appears in the tree (.git, .venv, LICENSE)</source>
+        <translation>Nome de pasta ou arquivo, reconhecido em qualquer ponto da árvore (.git, .venv, LICENSE)</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2000" />
+        <source>Folder</source>
+        <translation>Pasta</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2001" />
+        <source>File</source>
+        <translation>Arquivo</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2004" />
+        <source>Whether the name is a folder or a file</source>
+        <translation>Indica se o nome é uma pasta ou um arquivo</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2082" />
+        <source>Select directory to exclude</source>
+        <translation>Selecionar diretório para excluir</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2086" />
+        <source>Select file to exclude</source>
+        <translation>Selecionar arquivo para excluir</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2088" />
+        <source>All files (*)</source>
+        <translation>Todos os arquivos (*)</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2106" />
+        <source>Select folders to exclude</source>
+        <translation>Selecionar pastas para excluir</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2181" />
+        <source>Selectors full</source>
+        <translation>Seletores cheios</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2182" />
+        <source>{missing} of the {selected} selected folders could not be added: all {total} selectors are in use.</source>
+        <translation>{missing} das {selected} pastas selecionadas não puderam ser adicionadas: todos os {total} seletores estão em uso.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2205" />
+        <source>{used} of {total} selectors in use</source>
+        <translation>{used} de {total} seletores em uso</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2223" />
+        <source>&amp;File</source>
+        <translation>&amp;Arquivo</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2224" />
+        <source>&amp;Quit</source>
+        <translation>&amp;Sair</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2230" />
+        <source>&amp;View</source>
+        <translation>&amp;Exibir</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2231" />
+        <source>&amp;Theme</source>
+        <translation>&amp;Tema</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2233" />
+        <source>&amp;Light</source>
+        <translation>&amp;Claro</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2234" />
+        <source>&amp;Dark</source>
+        <translation>&amp;Escuro</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2245" />
+        <source>&amp;Help</source>
+        <translation>&amp;Ajuda</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2247" />
+        <source>&amp;About {name}…</source>
+        <translation>&amp;Sobre {name}…</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2267" />
+        <source>About {name}</source>
+        <translation>Sobre {name}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2282" />
+        <source>Select input folder</source>
+        <translation>Selecionar pasta de entrada</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2290" />
+        <source>Select output folder</source>
+        <translation>Selecionar pasta de saída</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2300" />
+        <source>Select output file</source>
+        <translation>Selecionar arquivo de saída</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2302" />
+        <source>Text files (*.txt);;All files (*)</source>
+        <translation>Arquivos de texto (*.txt);;Todos os arquivos (*)</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2333" />
+        <source>Select folder to list</source>
+        <translation>Selecionar pasta para listar</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2386" />
+        <source>Quick setup applied: input folder {folder}</source>
+        <translation>Configuração rápida aplicada: pasta de entrada {folder}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2413" />
+        <source>Invalid input folder</source>
+        <translation>Pasta de entrada inválida</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2414" />
+        <source>The input folder does not exist:
+{path}</source>
+        <translation>A pasta de entrada não existe:
+{path}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2424" />
+        <source>Missing output folder</source>
+        <translation>Pasta de saída ausente</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2425" />
+        <source>Please choose an output folder for the report.</source>
+        <translation>Escolha uma pasta de saída para o relatório.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2433" />
+        <source>Missing output file</source>
+        <translation>Arquivo de saída ausente</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2434" />
+        <source>Please enter an output file name.</source>
+        <translation>Insira um nome de arquivo de saída.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2447" />
+        <source>Output inside the input folder</source>
+        <translation>Saída dentro da pasta de entrada</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2448" />
+        <source>The report cannot be saved inside the input folder:
+{path}
+
+Choose an output folder outside the input folder so that the files being analyzed are never overwritten.</source>
+        <translation>O relatório não pode ser salvo dentro da pasta de entrada:
+{path}
+
+Escolha uma pasta de saída fora da pasta de entrada para que os arquivos analisados nunca sejam sobrescritos.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2458" />
+        <source>Extraction started: {source} → {target}</source>
+        <translation>Extração iniciada: {source} → {target}</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2462" />
+        <source>Extracting…</source>
+        <translation>Extraindo…</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="2489" />
+        <source>Cancelling…</source>
+        <translation>Cancelando…</translation>
+    </message>
+</context><context>
+    <name>QuickSetupDialog</name>
+    <message>
+        <location filename="..\extract_text_gui.py" line="991" />
+        <location filename="..\extract_text_gui.py" line="925" />
+        <source>Quick setup</source>
+        <translation>Configuração rápida</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="931" />
+        <source>The program was opened from a new location:</source>
+        <translation>O programa foi aberto de um novo local:</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="941" />
+        <source>Select the input folder among the folders of this location. The output file will be named &lt;folder&gt;_src.txt and the output folder will be this location itself.</source>
+        <translation>Selecione a pasta de entrada entre as pastas deste local. O arquivo de saída será nomeado &lt;folder&gt;_src.txt e a pasta de saída será este local.</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="953" />
+        <source>Input folder: not selected</source>
+        <translation>Pasta de entrada: não selecionada</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="954" />
+        <source>Select input folder…</source>
+        <translation>Selecionar pasta de entrada…</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="965" />
+        <source>Apply</source>
+        <translation>Aplicar</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="968" />
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="982" />
+        <source>Select input folder</source>
+        <translation>Selecionar pasta de entrada</translation>
+    </message>
+    <message>
+        <location filename="..\extract_text_gui.py" line="992" />
+        <source>Select the input folder first, or cancel the setup.</source>
+        <translation>Selecione a pasta de entrada primeiro, ou cancele a configuração.</translation>
+    </message>
+</context></TS>

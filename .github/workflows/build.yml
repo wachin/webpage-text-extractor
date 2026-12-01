@@ -4,8 +4,8 @@ name: build
 # local toolchain. Only the GUI is packaged: extract_text.py and
 # extract_text_simple.py are terminal tools and are never bundled.
 #
-#   windows job -> dist/webpage-text-extractor-portable.zip (Nuitka --standalone)
-#   linux job   -> dist/webpage-text-extractor-x86_64.AppImage
+#   windows job -> dist/repo2txt-portable.zip (Nuitka --standalone)
+#   linux job   -> dist/repo2txt-x86_64.AppImage
 #
 # The artifacts are always uploaded (Actions > build > the run > Artifacts).
 # If a tag is given, a release is also published with them.
@@ -89,7 +89,7 @@ jobs:
       - name: Test the portable copy
         shell: pwsh
         run: |
-          $zip = "dist/webpage-text-extractor-portable.zip"
+          $zip = "dist/repo2txt-portable.zip"
           if (-not (Test-Path $zip)) { throw "The portable ZIP was not built." }
           if ((Get-Item $zip).Length -lt 5MB) { throw "The portable ZIP is too small." }
 
@@ -98,7 +98,7 @@ jobs:
           New-Item -ItemType Directory -Path $work | Out-Null
           Expand-Archive -Path $zip -DestinationPath $work
 
-          $exe = Get-ChildItem $work -Recurse -Filter "webpage-text-extractor.exe" |
+          $exe = Get-ChildItem $work -Recurse -Filter "repo2txt.exe" |
             Select-Object -First 1
           if (-not $exe) { throw "The executable is missing from the ZIP." }
           Write-Host "Executable: $($exe.FullName)"
@@ -125,10 +125,10 @@ jobs:
           # the executable: that is the portable behaviour we promise.
           $process = Start-Process -FilePath $exe.FullName -PassThru
           Start-Sleep -Seconds 12
-          $ini = Join-Path $folder "webpage-text-extractor.ini"
+          $ini = Join-Path $folder "repo2txt.ini"
           if (-not (Test-Path $ini)) {
             if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
-            throw "The program did not create webpage-text-extractor.ini next to itself."
+            throw "The program did not create repo2txt.ini next to itself."
           }
           Write-Host "Configuration file created next to the executable: $ini"
           Get-Content $ini
@@ -141,15 +141,15 @@ jobs:
         shell: bash
         run: |
           cd dist
-          sha256sum webpage-text-extractor-portable.zip > SHA256SUMS.txt
+          sha256sum repo2txt-portable.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Upload the artifacts
         uses: actions/upload-artifact@v5
         with:
-          name: webpage-text-extractor-windows
+          name: repo2txt-windows
           path: |
-            dist/webpage-text-extractor-portable.zip
+            dist/repo2txt-portable.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
@@ -217,19 +217,19 @@ jobs:
           # A real display build is exercised by the Windows job and by hand.
           export APPIMAGE_EXTRACT_AND_RUN=1
           export QT_QPA_PLATFORM=offscreen
-          ./webpage-text-extractor-x86_64.AppImage &
+          ./repo2txt-x86_64.AppImage &
           app_pid=$!
           sleep 15
           kill "$app_pid" 2>/dev/null || true
           sleep 2
 
-          if [ ! -f webpage-text-extractor.ini ]; then
-            echo "The AppImage did not create webpage-text-extractor.ini next to itself." >&2
+          if [ ! -f repo2txt.ini ]; then
+            echo "The AppImage did not create repo2txt.ini next to itself." >&2
             ls -la
             exit 1
           fi
           echo "Configuration file created next to the AppImage:"
-          cat webpage-text-extractor.ini
+          cat repo2txt.ini
 
       - name: Record the checksum
         run: |
@@ -240,7 +240,7 @@ jobs:
       - name: Upload the AppImage
         uses: actions/upload-artifact@v5
         with:
-          name: webpage-text-extractor-linux
+          name: repo2txt-linux
           path: |
             dist/*.AppImage
             dist/SHA256SUMS.txt
@@ -272,21 +272,21 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
-          name: Webpage Text Extractor ${{ github.event.inputs.tag || github.ref_name }}
+          name: repo2txt ${{ github.event.inputs.tag || github.ref_name }}
           draft: false
           prerelease: false
           files: |
-            artifacts/webpage-text-extractor-windows/webpage-text-extractor-portable.zip
-            artifacts/webpage-text-extractor-linux/*.AppImage
+            artifacts/repo2txt-windows/repo2txt-portable.zip
+            artifacts/repo2txt-linux/*.AppImage
             artifacts/SHA256SUMS.txt
           body: |
-            Portable builds of Webpage Text Extractor.
+            Portable builds of repo2txt.
 
-            * `webpage-text-extractor-portable.zip` — Windows, portable. Unpack it
-              anywhere and run `webpage-text-extractor.exe`.
-            * `webpage-text-extractor-x86_64.AppImage` — Linux, single file.
+            * `repo2txt-portable.zip` — Windows, portable. Unpack it
+              anywhere and run `repo2txt.exe`.
+            * `repo2txt-x86_64.AppImage` — Linux, single file.
 
-            Both create `webpage-text-extractor.ini` next to themselves, in the
+            Both create `repo2txt.ini` next to themselves, in the
             folder where you put them, and remember your preferences there.
 
             `SHA256SUMS.txt` holds the checksum of every file above.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 extract_text_gui.py — Graphical user interface (PyQt6) for
-webpage-text-extractor.
+repo2txt.
 
 Extracts the content of every text file inside a folder (for example a web
 page saved with "Ctrl + S" in Chrome) and concatenates it into a single .txt
@@ -67,6 +67,7 @@ from __future__ import annotations
 import codecs
 import locale
 import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -127,10 +128,10 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-APP_NAME = "Webpage Text Extractor"
+APP_NAME = "repo2txt"
 APP_VERSION = "1.0.0"
 ORG_NAME = "wachin"
-APP_ID = "webpage-text-extractor"
+APP_ID = "repo2txt"
 NUM_EXCLUSION_SELECTORS = 18
 NUM_TREE_SELECTORS = 4
 
@@ -141,9 +142,13 @@ BASE_DIR = Path(__file__).resolve().parent
 # directory. When the script is copied somewhere else (portable use), no
 # marker is found and the settings file is created next to the launch folder.
 HOME_MARKERS = ("extract_text.py", "README.md", "translations", "LICENSE")
-ICON_PATH = BASE_DIR / "icons" / "webpage-text-extractor.svg"
+ICON_PATH = BASE_DIR / "icons" / "repo2txt.svg"
 TRANSLATIONS_DIR = BASE_DIR / "translations"
 SETTINGS_FILE_NAME = f"{APP_ID}.ini"
+# The project used to be called webpage-text-extractor. Keep the old name
+# only to migrate existing settings once; nothing new is written with it.
+LEGACY_APP_ID = "webpage-text-extractor"
+LEGACY_SETTINGS_FILE_NAME = f"{LEGACY_APP_ID}.ini"
 
 # Extensions that are usually binary: no point in reading them as text.
 BINARY_EXTENSIONS = {
@@ -157,12 +162,6 @@ BINARY_EXTENSIONS = {
 FILTER_EXTRACT = "extract"
 FILTER_MENTION = "mention"
 FILTER_IGNORE = "ignore"
-
-FILTER_ACTIONS = (
-    ("Extract content", FILTER_EXTRACT),
-    ("Mention only (path)", FILTER_MENTION),
-    ("Ignore completely", FILTER_IGNORE),
-)
 
 # Useful defaults for saved web pages and source repositories. The files are
 # still listed (with their path) but their content is not added to the report.
@@ -362,7 +361,7 @@ def resource_path(relative: str) -> Optional[Path]:
 def app_icon() -> QIcon:
     """The application icon, from disk or generated in memory.
 
-    The compiled binaries embed ``icons/png/webpage-text-extractor_256.png``
+    The compiled binaries embed ``icons/png/repo2txt_256.png``
     (Nuitka) so the window and the task bar show the icon even when the
     program is a single file with no folder around it.
     """
@@ -371,8 +370,8 @@ def app_icon() -> QIcon:
         # draw the icon on.
         return QIcon()
     for relative in (
-        "icons/png/webpage-text-extractor_256.png",
-        "icons/webpage-text-extractor.svg",
+        "icons/png/repo2txt_256.png",
+        "icons/repo2txt.svg",
     ):
         path = resource_path(relative)
         if path is None:
@@ -486,6 +485,84 @@ def settings_path(directory: Optional[Path] = None) -> Path:
         return Path(root) / ORG_NAME / APP_ID / SETTINGS_FILE_NAME
 
     return (directory or app_dir()) / SETTINGS_FILE_NAME
+
+
+def _legacy_settings_candidates(directory: Optional[Path] = None) -> list[Path]:
+    """Possible locations of the old webpage-text-extractor.ini file.
+
+    Several Qt builds place AppConfigLocation in different folders, so all
+    plausible legacy locations are checked instead of trusting the current
+    application name (which is now repo2txt).
+    """
+    candidates: list[Path] = []
+
+    if is_appimage():
+        launcher = appimage_path()
+        if launcher is not None:
+            candidates.append(launcher.parent / LEGACY_SETTINGS_FILE_NAME)
+
+    if is_home_install(directory):
+        if sys.platform.startswith("win"):
+            for env_name in ("LOCALAPPDATA", "APPDATA"):
+                root = os.environ.get(env_name)
+                if root:
+                    candidates.append(
+                        Path(root) / ORG_NAME / LEGACY_APP_ID
+                        / LEGACY_SETTINGS_FILE_NAME
+                    )
+        elif sys.platform == "darwin":
+            candidates.append(
+                Path.home() / "Library" / "Preferences" / LEGACY_SETTINGS_FILE_NAME
+            )
+        else:
+            root = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+            candidates.append(
+                Path(root) / ORG_NAME / LEGACY_APP_ID / LEGACY_SETTINGS_FILE_NAME
+            )
+
+        base = QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.AppConfigLocation
+        ) or QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.GenericConfigLocation
+        )
+        if base:
+            candidates.append(Path(base) / LEGACY_SETTINGS_FILE_NAME)
+            candidates.append(
+                Path(base) / ORG_NAME / LEGACY_APP_ID / LEGACY_SETTINGS_FILE_NAME
+            )
+
+    # Portable use: the old .ini sat next to the script or the executable.
+    candidates.append((directory or app_dir()) / LEGACY_SETTINGS_FILE_NAME)
+
+    unique: list[Path] = []
+    seen: set[str] = set()
+    for path in candidates:
+        key = os.path.normcase(str(path))
+        if key not in seen:
+            seen.add(key)
+            unique.append(path)
+    return unique
+
+
+def migrate_legacy_settings(directory: Optional[Path] = None) -> bool:
+    """Copy an old webpage-text-extractor.ini to the new repo2txt.ini once.
+
+    The copy is deliberately non-destructive: the old file is left in place
+    and an existing new file is never overwritten.
+    """
+    new_path = settings_path(directory)
+    if new_path.exists():
+        return False
+    for old_path in _legacy_settings_candidates(directory):
+        if not old_path.is_file():
+            continue
+        try:
+            new_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(old_path, new_path)
+        except OSError:
+            return False
+        return True
+    return False
 
 
 def create_settings(directory: Optional[Path] = None) -> QSettings:
@@ -823,8 +900,8 @@ class AboutWidget(QWidget):
             "<tr><td><b>" + self.tr("License:") + "</b></td>"
             "<td>GPL3</td></tr>"
             "<tr><td><b>" + self.tr("Website:") + "</b></td>"
-            "<td><a href='https://github.com/wachin/webpage-text-extractor' "
-            f"style='color:{link};'>https://github.com/wachin/webpage-text-extractor</a></td></tr>"
+            "<td><a href='https://github.com/wachin/repo2txt' "
+            f"style='color:{link};'>https://github.com/wachin/repo2txt</a></td></tr>"
             "<tr><td><b>" + self.tr("Technologies used:") + "</b></td>"
             "<td>Python 3 · PyQt6 · Qt 6</td></tr>"
             "</table>"
@@ -1274,6 +1351,7 @@ class MainWindow(QMainWindow):
         self.app_translator: Optional[QTranslator] = None
         self._install_translators()
 
+        migrate_legacy_settings()
         self.settings = create_settings()
         self._settings_path = settings_path()
         self.worker: Optional[ExtractionWorker] = None
@@ -1725,8 +1803,10 @@ class MainWindow(QMainWindow):
         self.filter_table.setItem(row, 0, item)
 
         combo = QComboBox()
-        for label, value in FILTER_ACTIONS:
-            combo.addItem(self.tr(label), value)
+        # Literal strings keep the three options visible to pylupdate6.
+        combo.addItem(self.tr("Extract content"), FILTER_EXTRACT)
+        combo.addItem(self.tr("Mention only (path)"), FILTER_MENTION)
+        combo.addItem(self.tr("Ignore completely"), FILTER_IGNORE)
         index = combo.findData(action)
         combo.setCurrentIndex(index if index >= 0 else 1)
         combo.setToolTip(self.tr("What to do with matching files"))
