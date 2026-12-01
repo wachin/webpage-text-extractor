@@ -102,7 +102,6 @@ from PyQt6.QtWidgets import (
     QAbstractItemView,
     QApplication,
     QCheckBox,
-    QComboBox,
     QDialog,
     QDialogButtonBox,
     QFileDialog,
@@ -1341,6 +1340,60 @@ class ExtractionWorker(QThread):
 # Main window
 # ---------------------------------------------------------------------------
 
+
+class MenuOptionButton(QPushButton):
+    """A push button with a menu, used instead of a row combo box.
+
+    This matches the Exclusions tab: the button reacts visually to a click
+    and opens the full list of options below it. A plain button cannot be
+    changed by the mouse wheel, so scrolling over a rule never edits it.
+    """
+
+    def __init__(
+        self,
+        options: list,
+        current,
+        tooltip: str = "",
+        parent: Optional[QWidget] = None,
+    ) -> None:
+        super().__init__(parent)
+        self._options = list(options)
+        self._data = current
+        self._actions: dict = {}
+
+        menu = QMenu(self)
+        for label, data in self._options:
+            action = menu.addAction(label)
+            action.setCheckable(True)
+            action.setChecked(data == current)
+            action.setData(data)
+            action.triggered.connect(
+                lambda checked=False, action=action: self._choose(action)
+            )
+            self._actions[data] = action
+        self.setMenu(menu)
+        if tooltip:
+            self.setToolTip(tooltip)
+        self._update_text()
+
+    def _choose(self, action) -> None:
+        self._data = action.data()
+        for candidate in self._actions.values():
+            candidate.setChecked(candidate is action)
+        self._update_text()
+
+    def _update_text(self) -> None:
+        for label, data in self._options:
+            if data == self._data:
+                self.setText(label)
+                return
+        self.setText("")
+
+    def currentData(self):
+        """Return the selected value, mirroring the old combo box API."""
+        return self._data
+
+
 class MainWindow(QMainWindow):
     """Main window with three tabs: Extraction, Exclusions and Extension filter."""
 
@@ -1804,15 +1857,18 @@ class MainWindow(QMainWindow):
         )
         self.filter_table.setItem(row, 0, item)
 
-        combo = QComboBox()
         # Literal strings keep the three options visible to pylupdate6.
-        combo.addItem(self.tr("Extract content"), FILTER_EXTRACT)
-        combo.addItem(self.tr("Mention only (path)"), FILTER_MENTION)
-        combo.addItem(self.tr("Ignore completely"), FILTER_IGNORE)
-        index = combo.findData(action)
-        combo.setCurrentIndex(index if index >= 0 else 1)
-        combo.setToolTip(self.tr("What to do with matching files"))
-        self.filter_table.setCellWidget(row, 1, combo)
+        button = MenuOptionButton(
+            [
+                (self.tr("Extract content"), FILTER_EXTRACT),
+                (self.tr("Mention only (path)"), FILTER_MENTION),
+                (self.tr("Ignore completely"), FILTER_IGNORE),
+            ],
+            action if action in (FILTER_EXTRACT, FILTER_MENTION, FILTER_IGNORE)
+            else FILTER_MENTION,
+            self.tr("What to do with matching files"),
+        )
+        self.filter_table.setCellWidget(row, 1, button)
         return row
 
     def _add_filter_rules(self, rules: list) -> None:
@@ -1859,8 +1915,12 @@ class MainWindow(QMainWindow):
             token = normalize_filter_token(item.text() if item else "")
             if not token:
                 continue
-            combo = self.filter_table.cellWidget(row, 1)
-            action = combo.currentData() if isinstance(combo, QComboBox) else None
+            widget = self.filter_table.cellWidget(row, 1)
+            action = (
+                widget.currentData()
+                if isinstance(widget, MenuOptionButton)
+                else None
+            )
             if action not in (FILTER_EXTRACT, FILTER_MENTION, FILTER_IGNORE):
                 action = FILTER_MENTION
             rules[token] = action
@@ -1998,13 +2058,15 @@ class MainWindow(QMainWindow):
         )
         self.dev_table.setItem(row, 0, item)
 
-        combo = QComboBox()
-        combo.addItem(self.tr("Folder"), "dir")
-        combo.addItem(self.tr("File"), "file")
-        index = combo.findData(kind)
-        combo.setCurrentIndex(index if index >= 0 else 0)
-        combo.setToolTip(self.tr("Whether the name is a folder or a file"))
-        self.dev_table.setCellWidget(row, 1, combo)
+        button = MenuOptionButton(
+            [
+                (self.tr("Folder"), "dir"),
+                (self.tr("File"), "file"),
+            ],
+            kind if kind in ("dir", "file") else "dir",
+            self.tr("Whether the name is a folder or a file"),
+        )
+        self.dev_table.setCellWidget(row, 1, button)
         return row
 
     def _add_development_rules(self, rules: list) -> None:
@@ -2051,8 +2113,12 @@ class MainWindow(QMainWindow):
             token = item.text().strip() if item else ""
             if not token:
                 continue
-            combo = self.dev_table.cellWidget(row, 1)
-            kind = combo.currentData() if isinstance(combo, QComboBox) else "dir"
+            widget = self.dev_table.cellWidget(row, 1)
+            kind = (
+                widget.currentData()
+                if isinstance(widget, MenuOptionButton)
+                else "dir"
+            )
             if kind not in ("dir", "file"):
                 kind = "dir"
             names[(token.lower(), kind)] = (token, kind)
@@ -2062,13 +2128,25 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def _start_directory(path: str) -> str:
-        """Return a directory usable as start path for the file dialogs."""
+        """Return a directory usable as start path for the file dialogs.
+
+        On Windows, portable use (a compiled .exe or a script copied out of
+        the repository) opens the dialog in the folder that contains the
+        program instead of Quick Access / the user profile. Linux and macOS
+        already behave as expected, so they keep using the home folder.
+        """
         if path and os.path.isdir(path):
             return path
         if path:
             parent = os.path.dirname(path)
             if parent and os.path.isdir(parent):
                 return parent
+        if sys.platform.startswith("win") and (
+            is_frozen() or not is_home_install()
+        ):
+            folder = app_dir()
+            if folder.is_dir():
+                return str(folder)
         return str(Path.home())
 
     def _create_exclusion_dialog(self, is_directory: bool, start: str) -> QFileDialog:

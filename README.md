@@ -283,7 +283,9 @@ bash tools/build_windows.sh
 
 The script produces `dist/repo2txt-portable.zip`. Unpack it
 anywhere and run `repo2txt.exe` inside; it creates its `.ini`
-next to itself, in the folder where you unpacked it.
+next to itself, in the folder where you unpacked it. On Windows, the folder
+and file pickers also open in that folder instead of Quick Access / the user
+profile.
 
 **Linux — single AppImage**
 

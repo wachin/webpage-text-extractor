@@ -2,6 +2,7 @@
 """Tests for text detection, encoding fallbacks and output-path safety."""
 
 import codecs
+import inspect
 import os
 import subprocess
 import sys
@@ -746,6 +747,67 @@ def test_legacy_home_ini_is_copied_to_the_new_config_folder(
     ) == old.read_text(encoding="utf-8")
 
 
+def test_portable_dialog_starts_in_the_program_folder(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """An empty selector must not open Quick Access on portable Windows."""
+    monkeypatch.setattr(
+        extract_text_gui.sys, "platform", "win32", raising=False
+    )
+    monkeypatch.setattr(extract_text_gui, "is_frozen", lambda: True)
+    monkeypatch.setattr(extract_text_gui, "app_dir", lambda: tmp_path)
+
+    assert extract_text_gui.MainWindow._start_directory("") == str(tmp_path)
+    assert extract_text_gui.MainWindow._start_directory(
+        str(tmp_path / "missing" / "file.txt")
+    ) == str(tmp_path)
+
+    chosen = tmp_path / "repo-to-analyze"
+    chosen.mkdir()
+    assert extract_text_gui.MainWindow._start_directory(
+        str(chosen)
+    ) == str(chosen)
+
+
+def test_portable_dialog_on_linux_keeps_the_home_folder(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """Linux already behaves correctly; do not force the AppImage folder."""
+    program = tmp_path / "portable"
+    home = tmp_path / "home"
+    program.mkdir()
+    home.mkdir()
+    monkeypatch.setattr(
+        extract_text_gui.sys, "platform", "linux", raising=False
+    )
+    monkeypatch.setattr(extract_text_gui, "is_frozen", lambda: True)
+    monkeypatch.setattr(extract_text_gui, "app_dir", lambda: program)
+    monkeypatch.setattr(
+        extract_text_gui.Path,
+        "home",
+        classmethod(lambda cls: home),
+    )
+
+    assert extract_text_gui.MainWindow._start_directory("") == str(home)
+
+
+def test_installed_dialog_still_starts_in_the_home_folder(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """The old behaviour is kept when running from the repository itself."""
+    monkeypatch.setattr(extract_text_gui, "is_frozen", lambda: False)
+    monkeypatch.setattr(
+        extract_text_gui, "is_home_install", lambda directory=None: True
+    )
+    monkeypatch.setattr(
+        extract_text_gui.Path,
+        "home",
+        classmethod(lambda cls: tmp_path),
+    )
+
+    assert extract_text_gui.MainWindow._start_directory("") == str(tmp_path)
+
+
 # ---------------------------------------------------------------------------
 # Compiled binaries (Nuitka .exe, AppImage) are always portable
 # ---------------------------------------------------------------------------
@@ -909,6 +971,60 @@ def test_resource_path_finds_the_translations() -> None:
     )
     assert path is not None
     assert path.is_file()
+
+
+def test_rule_buttons_use_menus_and_ignore_mouse_wheel() -> None:
+    """Row options open a menu like Exclusions and never react to the wheel."""
+    from PyQt6.QtCore import QPoint, QPointF, Qt
+    from PyQt6.QtGui import QWheelEvent
+    from PyQt6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    assert app is not None
+
+    button = extract_text_gui.MenuOptionButton(
+        [
+            ("Extract", "extract"),
+            ("Mention", "mention"),
+            ("Ignore", "ignore"),
+        ],
+        "mention",
+        "Choose an action",
+    )
+    assert button.text() == "Mention"
+    assert button.currentData() == "mention"
+    assert button.menu() is not None
+    actions = button.menu().actions()
+    assert [action.text() for action in actions] == [
+        "Extract", "Mention", "Ignore"
+    ]
+    assert actions[1].isChecked()
+
+    actions[2].trigger()
+    assert button.currentData() == "ignore"
+    assert button.text() == "Ignore"
+    assert actions[2].isChecked()
+    assert not actions[1].isChecked()
+
+    event = QWheelEvent(
+        QPointF(0, 0),
+        QPointF(0, 0),
+        QPoint(0, 0),
+        QPoint(0, 120),
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+        Qt.ScrollPhase.NoScrollPhase,
+        False,
+    )
+    button.wheelEvent(event)
+    assert not event.isAccepted()
+    assert button.currentData() == "ignore"
+
+    for row_builder in (
+        extract_text_gui.MainWindow._add_filter_row,
+        extract_text_gui.MainWindow._add_development_row,
+    ):
+        assert "MenuOptionButton(" in inspect.getsource(row_builder)
 
 
 

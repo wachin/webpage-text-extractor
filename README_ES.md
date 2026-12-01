@@ -214,7 +214,9 @@ bash tools/build_windows.sh
 
 El script produce `dist/repo2txt-portable.zip`. Descomprímelo
 donde quieras y ejecuta el `repo2txt.exe` de dentro; crea su
-`.ini` a su lado, en la carpeta donde lo hayas descomprimido.
+`.ini` a su lado, en la carpeta donde lo hayas descomprimido. En Windows, los
+selectores de carpetas y archivos también se abren en esa carpeta, no en
+Acceso rápido.
 
 **Linux — un AppImage único**
 
