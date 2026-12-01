@@ -134,23 +134,22 @@ jobs:
           Get-Content $ini
           if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
 
-      # The SHA-256 is written next to the artifact and shown in the log.
-      # VirusTotal identifies files by digest, so a result without the hash
-      # cannot be checked again later.
-      - name: Record the checksum
+      # Show the digest in the log. VirusTotal identifies files by digest,
+      # so a result without the hash cannot be checked again later. No
+      # checksum file is added to this artifact: the release job hashes all
+      # the downloaded artifacts together and writes the published
+      # SHA256SUMS.txt from a single flat directory.
+      - name: Show the checksum
         shell: bash
         run: |
           cd dist
-          sha256sum repo2txt-portable.zip > SHA256SUMS.txt
-          cat SHA256SUMS.txt
+          sha256sum repo2txt-portable.zip
 
       - name: Upload the artifacts
         uses: actions/upload-artifact@v5
         with:
           name: repo2txt-windows
-          path: |
-            dist/repo2txt-portable.zip
-            dist/SHA256SUMS.txt
+          path: dist/repo2txt-portable.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -231,19 +230,18 @@ jobs:
           echo "Configuration file created next to the AppImage:"
           cat repo2txt.ini
 
-      - name: Record the checksum
+      # Only print the digest here, for the same reason as in the Windows
+      # job. The release job creates the one and only SHA256SUMS.txt.
+      - name: Show the checksum
         run: |
           cd dist
-          sha256sum *.AppImage > SHA256SUMS.txt
-          cat SHA256SUMS.txt
+          sha256sum *.AppImage
 
       - name: Upload the AppImage
         uses: actions/upload-artifact@v5
         with:
           name: repo2txt-linux
-          path: |
-            dist/*.AppImage
-            dist/SHA256SUMS.txt
+          path: dist/*.AppImage
           if-no-files-found: error
           retention-days: 30
 
@@ -254,20 +252,27 @@ jobs:
     # workflow_dispatch with a tag, or any v* tag pushed to the repository.
     if: ${{ github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/v') }}
     steps:
+      # Flatten every platform artifact into one directory, the way
+      # VectorCraft does it. Without the per-artifact folders, sha256sum
+      # writes plain file names and `sha256sum -c SHA256SUMS.txt` works
+      # after the user downloads the ZIP, the AppImage and this file into
+      # the same folder.
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+          merge-multiple: true
 
       - name: Show the artifacts
         run: find artifacts -type f -printf '%p  %s bytes\n'
 
       # A single checksum file covering everything that is published.
+      # The glob is expanded before tee creates SHA256SUMS.txt, so the file
+      # lists only the release assets, never itself.
       - name: Write the checksums of the release
+        shell: bash
+        working-directory: artifacts
         run: |
-          cd artifacts
-          find . -type f \( -name "*.zip" -o -name "*.AppImage" \) \
-            -print0 | xargs -0 sha256sum | sort -k2 > SHA256SUMS.txt
-          cat SHA256SUMS.txt
+          sha256sum -- * | tee SHA256SUMS.txt
 
       - uses: softprops/action-gh-release@v2
         with:
@@ -275,10 +280,7 @@ jobs:
           name: repo2txt ${{ github.event.inputs.tag || github.ref_name }}
           draft: false
           prerelease: false
-          files: |
-            artifacts/repo2txt-windows/repo2txt-portable.zip
-            artifacts/repo2txt-linux/*.AppImage
-            artifacts/SHA256SUMS.txt
+          files: artifacts/*
           body: |
             Portable builds of repo2txt.
 

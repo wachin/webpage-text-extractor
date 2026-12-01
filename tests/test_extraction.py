@@ -1126,17 +1126,50 @@ def test_ci_builds_the_portable_zip_and_records_the_checksums() -> None:
     """The workflow must publish what the build produces, and the hashes.
 
     A VirusTotal result without the SHA-256 of the file cannot be checked
-    again later, because VirusTotal identifies files by digest.
+    again later, because VirusTotal identifies files by digest. Each build
+    job still prints its own hash in the log for that reason, but only the
+    release job writes a checksum file.
     """
     workflow = (REPO_ROOT / ".github" / "workflows" / "build.yml").read_text(
         encoding="utf-8"
     )
     assert "repo2txt-portable.zip" in workflow
+    assert "repo2txt-x86_64.AppImage" in workflow
     assert "SHA256SUMS.txt" in workflow
     assert "sha256sum" in workflow
     # The artifact is tested, not just built.
     assert "Test the portable copy" in workflow
     assert "Test the AppImage" in workflow
+
+
+def test_ci_publishes_a_single_flat_checksum_file() -> None:
+    """The release checksums must be usable with `sha256sum -c`.
+
+    VectorCraft downloads all release artifacts into one flat folder, runs
+    `sha256sum -- *` there and uploads everything from that folder. That
+    keeps bare file names in SHA256SUMS.txt, so a user who downloads the
+    ZIP, the AppImage and the checksum file into one directory can verify
+    them without renaming anything. Per-platform checksum files would
+    collide on download and add path prefixes.
+    """
+    workflow = (REPO_ROOT / ".github" / "workflows" / "build.yml").read_text(
+        encoding="utf-8"
+    )
+
+    # The release job flattens the artifacts instead of keeping a folder
+    # per platform.
+    assert "merge-multiple: true" in workflow
+
+    # The VectorCraft hashing command, run from the flat artifacts folder.
+    assert "working-directory: artifacts" in workflow
+    assert "sha256sum -- * | tee SHA256SUMS.txt" in workflow
+
+    # No second checksum file can reach the flat folder or the release.
+    assert "dist/SHA256SUMS.txt" not in workflow
+    assert "print0 | xargs -0 sha256sum" not in workflow
+
+    # The three published assets all come from that same folder.
+    assert "files: artifacts/*" in workflow
 
 
 def test_ci_uses_the_runner_the_clean_builds_used() -> None:
