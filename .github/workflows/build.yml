@@ -209,7 +209,15 @@ jobs:
 
           # APPIMAGE_EXTRACT_AND_RUN=1 makes the AppImage work without FUSE,
           # which is not available on the runner.
-          APPIMAGE_EXTRACT_AND_RUN=1 ./webpage-text-extractor-x86_64.AppImage &
+          #
+          # QT_QPA_PLATFORM=offscreen is needed because the runner has no X
+          # display, and Qt 6.5+ wants libxcb-cursor0 to load the "xcb"
+          # platform plugin. The point of this test is the portable settings
+          # behaviour, not the window, so the offscreen backend is enough.
+          # A real display build is exercised by the Windows job and by hand.
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          export QT_QPA_PLATFORM=offscreen
+          ./webpage-text-extractor-x86_64.AppImage &
           app_pid=$!
           sleep 15
           kill "$app_pid" 2>/dev/null || true
